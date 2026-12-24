@@ -15,7 +15,7 @@
 
 | Этаж | Компоненты | Примечание |
 |------|-----------|------------|
-| 1-й (нижний) | USB Hub, USB Isolator | USB Isolator: размеры TBD |
+| 1-й (нижний) | USB Hub, USB Isolator | Изолятор: выход Type-A кабелем к DATA IN хаба (docs/cable_map.md) |
 | 2-й | LibreCAL | |
 | 3-й (верхний) | LibreVNA Rev. B_6L | Основной прибор |
 

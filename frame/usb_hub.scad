@@ -22,8 +22,8 @@ typea_depth  = 10.0;   // Type-A cutout depth
 // --- Input side (Y=0 face): 2x Type-C on opposite edges along X ---
 // Height from bottom: 9.74 mm, each 18.5mm from its own edge of the 93mm face
 hub_in_z = 9.74;
-hub_dc_x   = 18.5;              // DC 5V, 18.5 from left edge (X=0)
-hub_datain_x = usbhub_l - 18.5; // DATA IN, 18.5 from right edge (X=93)
+hub_dc_x   = usbhub_l - 18.5; // DC 5V, 18.5 from right edge (X=93)
+hub_datain_x = 18.5;          // DATA IN, 18.5 from left edge (X=0)
 
 // --- Output side (Y=usbhub_w face): 1x Type-C + 3x Type-A along X ---
 out_z = hub_in_z;
@@ -31,6 +31,10 @@ hub_out_tc_x = 16.5;   // Type-C, X=16.5 (right edge when viewed from outside)
 hub_out_ta1_x = 36.5;  // Type-A #1, next after Type-C
 hub_out_ta2_x = 56.5;  // Type-A #2
 hub_out_ta3_x = 76.5;  // Type-A #3, X=93-16.5 (left edge)
+
+// --- Подсветка портов (для проверки перепутанных мест) ---
+// true = вставить цветные блоки внутрь каждого разъёма
+hub_port_markers = true;
 
 module USBHub() {
     difference() {
@@ -76,6 +80,19 @@ module USBHub() {
 
         translate([hub_out_ta3_x - typea_open_w/2, usbhub_w - typea_depth, hub_in_z - typea_open_h/2])
             cube([typea_open_w, typea_depth + 1, typea_open_h]);
+    }
+
+    // --- Цветные блоки внутри вырезов (включаются флагом hub_port_markers) ---
+    if (hub_port_markers) {
+        // Входной торец (Y=0): DC 5V = красный, DATA IN = синий
+        color("#FF3030") translate([hub_dc_x - tc_open_w/2, 0.5, hub_in_z - tc_open_h/2]) cube([tc_open_w, tc_depth, tc_open_h]);
+        color("#3060FF") translate([hub_datain_x - tc_open_w/2, 0.5, hub_in_z - tc_open_h/2]) cube([tc_open_w, tc_depth, tc_open_h]);
+
+        // Выходной торец (Y=usbhub_w): Type-C = зелёный, Type-A #1..#3 = жёлтый/оранжевый/пурпурный
+        color("#30C030") translate([hub_out_tc_x - tc_open_w/2, usbhub_w - tc_depth, hub_in_z - tc_open_h/2]) cube([tc_open_w, tc_depth, tc_open_h]);
+        color("#FFD000") translate([hub_out_ta1_x - typea_open_w/2, usbhub_w - typea_depth, hub_in_z - typea_open_h/2]) cube([typea_open_w, typea_depth, typea_open_h]);
+        color("#FF8000") translate([hub_out_ta2_x - typea_open_w/2, usbhub_w - typea_depth, hub_in_z - typea_open_h/2]) cube([typea_open_w, typea_depth, typea_open_h]);
+        color("#C030C0") translate([hub_out_ta3_x - typea_open_w/2, usbhub_w - typea_depth, hub_in_z - typea_open_h/2]) cube([typea_open_w, typea_depth, typea_open_h]);
     }
 }
 
