@@ -266,8 +266,24 @@ if (show_cables && show_hub && show_vna && show_cal) {
     );
 
     // --- Cable 3: Data LibreCAL (hub port 4 Type-A #3 -> LibreCAL USB Type-C) ---
-    cal_ta_exit = [hub_x + hub_out_ta3_x, hub_y + usbhub_w - typea_depth + (ta_plug_l + ta_house_l + ta_taper_l), z_hub + hub_in_z];
-    cal_tc_exit = [cal_x + librecal_d, cal_y + librecal_w / 2, z_cal + typec_z];
+    // Реальные штекеры из data_cable.scad + гибкий участок между хвостовиками.
+
+    // Type-A штекер: жало вставлено на глубину typea_depth внутрь порта хаба,
+    // корпус снаружи выходной панели (+Y), кабель выходит наружу
+    cal_ta_tip_y = hub_y + usbhub_w;                              // грань выходной панели хаба
+    cal_ta_exit  = [hub_x + hub_out_ta3_x, cal_ta_tip_y - typea_depth + (ta_plug_l + ta_house_l + ta_taper_l), z_hub + hub_in_z];
+
+    translate([hub_x + hub_out_ta3_x, cal_ta_tip_y - typea_depth, z_hub + hub_in_z])
+        DataPlug_TypeA();
+
+    // Type-C штекер: жало вставлено на глубину tc_depth внутрь USB порта LibreCAL,
+    // корпус снаружи грани (+X), кабель выходит наружу
+    cal_tc_tip_x = cal_x + librecal_d;                            // грань с USB портом LibreCAL
+    cal_tc_exit  = [cal_tc_tip_x - tc_depth + (dc_tc_plug_l + dc_tc_house_l + dc_tc_taper_l), cal_y + librecal_w / 2, z_cal + typec_z];
+
+    translate([cal_tc_tip_x - tc_depth, cal_y + librecal_w / 2, z_cal + typec_z])
+        rotate([0, 0, -90])
+            DataPlug_TypeC();
 
     // Гибкий участок: реальная длина кабеля минус хвостовики
     cal_flex_l = data_total_l - (ta_plug_l + ta_house_l + ta_taper_l) - (dc_tc_plug_l + dc_tc_house_l + dc_tc_taper_l);  // ~129mm
