@@ -9,6 +9,9 @@ include <librevna_b6l.scad>   // librevna_w/d/h, module LibreVNA_B6L()
 include <librecal.scad>       // librecal_w/d/h,  module LibreCAL()
 include <usb_hub.scad>        // usbhub_l/w/h,    module USBHub()
 include <usb_isolator.scad>   // usbisol_l/w/h,   module USBIsolator()
+include <cable.scad>          // flexible_cable()
+include <power_cable.scad>    // PowerPlug_TypeC, PowerPlug_Barrel + dims
+include <data_cable.scad>     // DataPlug_TypeA, DataPlug_TypeC + dims
 
 /* [Assembly] */
 // Explode assembly (staircase view to see plate pockets)
@@ -38,6 +41,9 @@ show_cal = true;
 
 // Show LibreVNA B_6L
 show_vna = true;
+
+// Show cables (hub -> VNA power, hub -> VNA USB, hub -> LibreCAL USB)
+show_cables = true;
 
 /* [Hidden] */
 z_shift = exploded_view ? explode_offset : 0;
@@ -181,5 +187,48 @@ if (show_cal)
 if (show_vna)
     translate([vna_x, vna_rim_f, z_vna])
         LibreVNA_B6L();
+
+// ============================================================
+// CABLES - flexible_cable() from cable.scad
+// Hub output ports -> device input connectors (docs/cable_map.md)
+// ============================================================
+
+if (show_cables && show_hub && show_vna && show_cal) {
+    // --- Cable 1: Power (hub port 1 Type-C -> VNA barrel jack 3.5mm) ---
+    flexible_cable(
+        p0 = [hub_x + hub_out_tc_x, hub_y + usbhub_w, z_hub + hub_in_z],
+        p3 = [vna_x + power_x, vna_rim_f + librevna_d, z_vna + power_z],
+        dir0 = [0, 1, 0],
+        dir3 = [0, 1, 0],
+        d = 3.88,
+        boot_l = 12,
+        boot_d = 6.5,
+        cable_color = "#222222"
+    );
+
+    // --- Cable 2: Data VNA (hub port 3 Type-A #2 -> VNA USB Type-C) ---
+    flexible_cable(
+        p0 = [hub_x + hub_out_ta2_x, hub_y + usbhub_w, z_hub + hub_in_z],
+        p3 = [vna_x + usb_c_x, vna_rim_f + librevna_d, z_vna + usb_c_z],
+        dir0 = [0, 1, 0],
+        dir3 = [0, 1, 0],
+        d = 3.88,
+        boot_l = 12,
+        boot_d = 6.5,
+        cable_color = "#444444"
+    );
+
+    // --- Cable 3: Data LibreCAL (hub port 4 Type-A #3 -> LibreCAL USB Type-C) ---
+    flexible_cable(
+        p0 = [hub_x + hub_out_ta3_x, hub_y + usbhub_w, z_hub + hub_in_z],
+        p3 = [cal_x + librecal_d, cal_y + librecal_w / 2, z_cal + typec_z],
+        dir0 = [0, 1, 0],
+        dir3 = [1, 0, 0],
+        d = 3.88,
+        boot_l = 12,
+        boot_d = 6.5,
+        cable_color = "#444444"
+    );
+}
 
 

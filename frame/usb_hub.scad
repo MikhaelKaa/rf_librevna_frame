@@ -27,10 +27,10 @@ hub_datain_x = usbhub_l - 18.5; // DATA IN, 18.5 from right edge (X=93)
 
 // --- Output side (Y=usbhub_w face): 1x Type-C + 3x Type-A along X ---
 out_z = hub_in_z;
-hub_out_tc_x = usbhub_l - 16.5;
-hub_out_ta1_x = 16.5;
-hub_out_ta2_x = 36.5;
-hub_out_ta3_x = 56.5;
+hub_out_tc_x = 16.5;   // Type-C, X=16.5 (right edge when viewed from outside)
+hub_out_ta1_x = 36.5;  // Type-A #1, next after Type-C
+hub_out_ta2_x = 56.5;  // Type-A #2
+hub_out_ta3_x = 76.5;  // Type-A #3, X=93-16.5 (left edge)
 
 module USBHub() {
     difference() {

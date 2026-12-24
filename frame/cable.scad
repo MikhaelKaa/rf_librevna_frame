@@ -16,7 +16,7 @@ function _bezier_pt(p0, p1, p2, p3, t) =
 // Вспомогательный модуль: жесткий хвостовик вдоль вектора dir
 module _cable_boot(pos, dir, len, diam) {
     rot_axis = cross([0, 0, 1], dir);
-    rot_angle = acos(clamp(dot([0, 0, 1], dir), -1, 1));
+    rot_angle = acos(clamp(dir[2], -1, 1));
 
     translate(pos)
     if (norm(rot_axis) > 0.0001) {
