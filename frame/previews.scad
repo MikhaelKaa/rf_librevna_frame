@@ -13,6 +13,6 @@ include <data_cable.scad>     // module DataCable(), PowerPlug_TypeA()
 LibreVNA_B6L();
 translate([140, 0, 0]) LibreCAL();
 translate([220, 0, 0]) USBHub();
-translate([330, 0, 0]) USBIsolator();
+translate([374, 0, 0]) rotate([0, 0, 180]) USBIsolator();
 translate([450, 0, 0]) PowerCable();
 translate([680, 0, 0]) DataCable();

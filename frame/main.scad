@@ -94,9 +94,9 @@ vna_x     = (frame_w - librevna_w) / 2;   // LibreVNA centered X (= 14 mm)
 // Plate 0 pocket positions (shared)
 // Isolator rotated 90 deg: footprint in XY is usbisol_w x usbisol_l
 hub_x = vna_x;   // left edge aligned with LibreVNA / LibreCAL (= 14)
-hub_y = vna_rim_f + (librevna_d - usbhub_w) / 2;   // center aligned with LibreVNA center
+hub_y = vna_rim_f + librevna_d - 20 - usbhub_w;   // output face 20mm short of LibreVNA back edge
 isol_x = hub_x + usbhub_l + 8;   // row total: 14+93+8+27 = 142 <= frame_w
-isol_y = (frame_d - usbisol_l) / 2;  // rotated: Y span = usbisol_l
+isol_y = hub_y + usbhub_w;  // Type-A output face (min Y after rot270) flush with hub output face (+Y)
 
 if (show_plate0) {
     color("#333333")
@@ -174,11 +174,11 @@ if (show_hub)
     translate([hub_x, hub_y, z_hub])
         USBHub();
 
-// Rotated 90 deg CCW: footprint is usbisol_w (X) x usbisol_l (Y)
+// Rotated 270 deg CCW (= -90): footprint is usbisol_w (X) x usbisol_l (Y)
 if (show_isol)
     translate([isol_x + usbisol_w/2, isol_y + usbisol_l/2, z_isol])
-        rotate([0, 0, 90])
-            translate([-usbisol_w/2, -usbisol_l/2, 0])
+        rotate([0, 0, 270])
+            translate([-usbisol_l/2, -usbisol_w/2, 0])
                 USBIsolator();
 
 // Rotated 90 deg CCW: USB faces +X, SMA ports face +/-Y
