@@ -27,6 +27,6 @@ X - координата оси разъёма от края A (тот же кр
 USB Isolator включён в цепь данных: выходной разъём изолятора соединён кабелем
 с входом DATA IN хаба. Вход DC 5V остаётся занятым кабелем питания (порт 1).
 
-- Модель кабеля: data_cable.scad (Type-C <-> Type-A, 200 мм); в сборке - Cable 4 в main.scad.
+- Модель кабеля: data_cable.scad (Type-C <-> Type-A, data_iso_hub_l = 300 мм); в сборке - Cable 4 в main.scad.
 - Конец Type-A: выходной разъём USB Isolator (Type-A, торец X=44, центр грани; docs/usb_isolator.md).
 - Конец Type-C: вход DATA IN хаба (Type-C, X = usbhub_l - 18.5, высота оси 9.74 мм от нижней грани; docs/usb_hub.md).
