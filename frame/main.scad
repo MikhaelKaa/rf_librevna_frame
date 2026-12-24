@@ -66,9 +66,96 @@ e_plate2 = z_shift * 4;
 e_vna    = z_shift * 5;
 
 // --- Frame parameters ---
-plate_t   = 5.0;   // plate thickness (mm)
-recess_d  = 2.0;   // component recess depth into plate (mm)
-clearance = 0.5;   // gap above component before next plate (mm)
+plate_t    = 5.0;   // plate thickness (mm)
+recess_d   = 2.0;   // component recess depth into plate (mm)
+clearance  = 0.5;   // gap above component before next plate (mm)
+frame_bot_r = 3.0;  // bottom plate corner radius (mm), vertical edges
+frame_mid_r = 5.0;  // middle plate corner radius (mm), vertical edges
+
+// Plate body: rounded rectangle (XY) extruded to plate_t, sized frame_w x frame_d from origin [0,0].
+// Shrink the base square by cr on each side and shift it in by [cr, cr]
+// so that offset(r=cr) expands it back out to exactly frame_w x frame_d.
+module plate_body(cr) {
+    // convexity = 10: declared on linear_extrude (not on offset) so the
+    // boolean difference() with post pockets below does not emit a warning.
+    linear_extrude(height = plate_t, center = false, convexity = 10)
+        offset(r = cr, $fn = 32)
+            translate([cr, cr])
+                square([frame_w - 2 * cr, frame_d - 2 * cr], center = false);
+}
+
+// --- Support posts: along the bottom plate contour (5x5 mm), every 20 mm ---
+post_w        = 5.0;   // post width (mm), both axes
+post_step     = 20.0;  // spacing between posts (mm)
+post_corner_r = 1.5;   // corner radius for posts (mm)
+
+// Post-tenon / pocket fit:
+// post_pocket_d - depth of the tenon recess cut into the BOTTOM face of plate1/plate2
+//                (posts from plate0 enter these pockets, pinning the layers).
+//                Must stay below plate_t so it never breaks through the top face.
+// post_clear    - assembly clearance per side for 3D printing: pocket XY is
+//                offset(r = post_clear) around the post contour.
+post_pocket_d = 2.5;   // mm, tenon depth into upper plates (from bottom face)
+post_clear    = 0.25;  // mm per side, fit clearance for printed parts
+
+// Post with rounded vertical edges: shrink base square by post_corner_r, shift in, then offset out
+module post(h) {
+    linear_extrude(height = h, center = false)
+        offset(r = post_corner_r, $fn = 16)
+            translate([post_corner_r, post_corner_r])
+                square([post_w - 2 * post_corner_r, post_w - 2 * post_corner_r], center = false);
+}
+
+// Posts on the two long edges (Y=0 and Y=max), X from 2 to frame_w-2 step 20:
+//   x = 2, 22, ..., 142 -> 8 per edge (16 total)
+// Posts on the two short edges (X=0 and X=max), Y from post_w+post_step to
+// frame_d-post_w-post_step step 20 (corners already covered by long-edge posts):
+//   y = 25, 45, ..., 125 -> 6 per edge (12 total)
+module plate_posts(h) {
+    for (x = [2:post_step:frame_w - 2]) {
+        translate([x, 0, 0]) post(h);
+        translate([x, frame_d - post_w, 0]) post(h);
+    }
+    for (y = [post_w + post_step:post_step:frame_d - post_w - post_step]) {
+        translate([0, y, 0]) post(h);
+        translate([frame_w - post_w, y, 0]) post(h);
+    }
+}
+
+// Tenon pocket in the bottom face of plate1/plate2 for one support post.
+// Same XY grid as plate_posts; XY is offset(r = post_clear) around the post
+// contour (post_clear per side) so printed tenons slide into the pockets.
+// The cutter starts at z = -0.1 (below the plate bottom face, avoids Z-fighting)
+// and rises to z = post_pocket_d; it must stay below the top recess cutters
+// (z >= plate_t - recess_d), so post_pocket_d < plate_t - recess_d is required.
+module post_pocket() {
+    linear_extrude(height = post_pocket_d + 0.1, center = false)
+        offset(r = post_clear, $fn = 16)
+            translate([post_corner_r, post_corner_r])
+                square([post_w - 2 * post_corner_r, post_w - 2 * post_corner_r], center = false);
+}
+
+// Tenon pockets along the contour (same grid as plate_posts), cut from z = -0.1.
+module plate_post_pockets() {
+    for (x = [2:post_step:frame_w - 2]) {
+        translate([x, 0, -0.1]) post_pocket();
+        translate([x, frame_d - post_w, -0.1]) post_pocket();
+    }
+    for (y = [post_w + post_step:post_step:frame_d - post_w - post_step]) {
+        translate([0, y, -0.1]) post_pocket();
+        translate([frame_w - post_w, y, -0.1]) post_pocket();
+    }
+}
+
+// Plate2 is a plain cube (no rounded contour): trim the tenon pockets at its
+// edges by intersecting with the plate footprint (slightly oversized in Z).
+module plate_post_pockets_trimmed() {
+    intersection() {
+        cube([frame_w + 0.2, frame_d + 0.2, post_pocket_d + 0.3]);
+        translate([0.1, 0.1, -0.1])
+            plate_post_pockets();
+    }
+}
 
 // --- Z positions: base (assembled) + explode offset per layer ---
 base_plate0 = 0;
@@ -110,7 +197,7 @@ isol_y = hub_y + usbhub_w;  // Type-A output face (min Y after rot270) flush wit
 if (show_plate0) {
     color("#333333")
     difference() {
-        cube([frame_w, frame_d, plate_t]);
+        plate_body(frame_bot_r);
 
         // height = recess_d + 0.1: cutter extends above plate top (avoids Z-fighting)
         translate([hub_x, hub_y, plate_t - recess_d])
@@ -129,6 +216,20 @@ if (show_plate0) {
         cube([usbisol_w + 0.4, usbisol_l + 0.4, 0.1]);
 }
 
+// --- Support posts along the contour (5x5 mm, every 20 mm) ---
+// Stands on plate0 top; the top post_pocket_d of each post is a tenon that
+// enters the bottom-face pockets of plate1/plate2. Kept OUTSIDE the show_plate0
+// block: in OpenSCAD a module call inside an if() body is ignored (only its
+// parameters are evaluated), so posts would not render there.
+if (show_plate0) {
+    color("#333333")
+    translate([0, 0, plate_t])
+        // h = base_plate1 - plate_t + post_pocket_d: the top part of each post
+        // is a tenon that enters the bottom-face pockets of plate1 by post_pocket_d;
+        // in exploded view it protrudes below plate1 by exactly post_clear*2 per side.
+        plate_posts(base_plate1 - plate_t + post_pocket_d);
+}
+
 // ============================================================
 // PLATE 1 - middle, pocket for LibreCAL (rotated 90 deg, USB faces +X)
 // After rotation: footprint is librecal_d x librecal_w in XY
@@ -141,17 +242,16 @@ if (show_plate1) {
     color("#333333")
     translate([0, 0, z_plate1])
     difference() {
-        cube([frame_w, frame_d, plate_t]);
+        plate_body(frame_mid_r);
 
         // height = recess_d + 0.1: cutter extends above plate top (avoids Z-fighting)
         translate([cal_x, cal_y, plate_t - recess_d])
             cube([librecal_d + 0.4, librecal_w + 0.4, recess_d + 0.1]);
-    }
 
-    // Pocket floor (lighter gray, offset +0.01 to avoid Z-fighting)
-    color("#666666")
-    translate([cal_x, cal_y, z_plate1 + plate_t - recess_d + 0.01])
-        cube([librecal_d + 0.4, librecal_w + 0.4, 0.1]);
+        // Tenon pockets in the BOTTOM face for the plate0 support posts (same XY grid).
+        // Cut from z = -0.1 up to post_pocket_d; stays below the top-face pocket cutters.
+        plate_post_pockets();
+    }
 }
 
 // ============================================================
@@ -167,12 +267,11 @@ if (show_plate2) {
         // height = recess_d + 0.1: cutter extends above plate top (avoids Z-fighting)
         translate([vna_x, vna_rim_f, plate_t - recess_d])
             cube([librevna_w + 0.4, librevna_d + 0.4, recess_d + 0.1]);
-    }
 
-    // Pocket floor (lighter gray, offset +0.01 to avoid Z-fighting)
-    color("#666666")
-    translate([vna_x, vna_rim_f, z_plate2 + plate_t - recess_d + 0.01])
-        cube([librevna_w + 0.4, librevna_d + 0.4, 0.1]);
+        // Tenon pockets in the BOTTOM face for the plate0 support posts (same XY grid).
+        // Plate2 has no rounded contour: pockets are trimmed at the plate edges.
+        plate_post_pockets_trimmed();
+    }
 }
 
 // ============================================================
