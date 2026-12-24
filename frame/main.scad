@@ -2,16 +2,16 @@
 // LibreVNA Frame - Main Assembly (v3)
 // 3 plates with recessed pockets, components as separate modules
 // Device files contain only parameters + modules; standalone previews live in previews.scad
+// Plate part files: plate0.scad / plate1.scad / plate2.scad (each renders one plate at Z=0)
 // ============================================================
 
-// Import device modules + dimensions
-include <librevna_b6l.scad>   // librevna_w/d/h, module LibreVNA_B6L()
-include <librecal.scad>       // librecal_w/d/h,  module LibreCAL()
-include <usb_hub.scad>        // usbhub_l/w/h,    module USBHub()
-include <usb_isolator.scad>   // usbisol_l/w/h,   module USBIsolator()
+include <frame_params.scad>   // frame_w/d, plate_t, recess_d, post params, pocket positions
 include <cable.scad>          // flexible_cable()
 include <power_cable.scad>    // PowerPlug_TypeC, PowerPlug_Barrel + dims
 include <data_cable.scad>     // DataPlug_TypeA, DataPlug_TypeC + dims
+include <plate0.scad>         // module Plate0() - bottom plate with pockets for USB Hub + Isolator
+include <plate1.scad>         // module Plate1() - middle plate with pocket for LibreCAL
+include <plate2.scad>         // module Plate2() - top plate with pocket for LibreVNA B_6L
 
 /* [Assembly] */
 // Explode assembly (staircase view to see plate pockets)
@@ -65,109 +65,6 @@ e_cal    = z_shift * 3;
 e_plate2 = z_shift * 4;
 e_vna    = z_shift * 5;
 
-// --- Frame parameters ---
-plate_t    = 5.0;   // plate thickness (mm)
-recess_d   = 2.0;   // component recess depth into plate (mm)
-clearance  = 0.5;   // gap above component before next plate (mm)
-frame_bot_r = 3.0;  // bottom plate corner radius (mm), vertical edges
-frame_mid_r = 5.0;  // middle plate corner radius (mm), vertical edges
-
-// Plate body: rounded rectangle (XY) extruded to plate_t, sized frame_w x frame_d from origin [0,0].
-// Shrink the base square by cr on each side and shift it in by [cr, cr]
-// so that offset(r=cr) expands it back out to exactly frame_w x frame_d.
-module plate_body(cr) {
-    // convexity = 10: declared on linear_extrude (not on offset) so the
-    // boolean difference() with post pockets below does not emit a warning.
-    linear_extrude(height = plate_t, center = false, convexity = 10)
-        offset(r = cr, $fn = 32)
-            translate([cr, cr])
-                square([frame_w - 2 * cr, frame_d - 2 * cr], center = false);
-}
-
-// --- Support posts: along the bottom plate contour (5x5 mm), every 20 mm ---
-post_w        = 5.0;   // post width (mm), both axes
-post_step     = 20.0;  // spacing between posts (mm)
-post_corner_r = 1.5;   // corner radius for posts (mm)
-
-// Post-tenon / pocket fit:
-// post_pocket_d - depth of the tenon recess cut into the BOTTOM face of plate1/plate2
-//                (posts from plate0 enter these pockets, pinning the layers).
-//                Must stay below plate_t so it never breaks through the top face.
-// post_clear    - assembly clearance per side for 3D printing: pocket XY is
-//                offset(r = post_clear) around the post contour.
-post_pocket_d = 2.5;   // mm, tenon depth into upper plates (from bottom face)
-post_clear    = 0.25;  // mm per side, fit clearance for printed parts
-
-// Post with rounded vertical edges: shrink base square by post_corner_r, shift in, then offset out
-module post(h) {
-    linear_extrude(height = h, center = false)
-        offset(r = post_corner_r, $fn = 16)
-            translate([post_corner_r, post_corner_r])
-                square([post_w - 2 * post_corner_r, post_w - 2 * post_corner_r], center = false);
-}
-
-// Posts on the two long edges (Y=0 and Y=max), X from 2 to frame_w-2 step 20:
-//   x = 2, 22, ..., 142 -> 8 per edge (16 total)
-// Posts on the two short edges (X=0 and X=max), Y from post_w+post_step to
-// frame_d-post_w-post_step step 20 (corners already covered by long-edge posts):
-//   y = 25, 45, ..., 125 -> 6 per edge (12 total)
-module plate_posts(h) {
-    for (x = [2:post_step:frame_w - 2]) {
-        translate([x, 0, 0]) post(h);
-        translate([x, frame_d - post_w, 0]) post(h);
-    }
-    for (y = [post_w + post_step:post_step:frame_d - post_w - post_step]) {
-        translate([0, y, 0]) post(h);
-        translate([frame_w - post_w, y, 0]) post(h);
-    }
-}
-
-// Tenon pocket in the bottom face of plate1/plate2 for one support post.
-// Same XY grid as plate_posts; XY is offset(r = post_clear) around the post
-// contour (post_clear per side) so printed tenons slide into the pockets.
-// The cutter starts at z = -0.1 (below the plate bottom face, avoids Z-fighting)
-// and rises to z = post_pocket_d; it must stay below the top recess cutters
-// (z >= plate_t - recess_d), so post_pocket_d < plate_t - recess_d is required.
-module post_pocket() {
-    linear_extrude(height = post_pocket_d + 0.1, center = false)
-        offset(r = post_clear, $fn = 16)
-            translate([post_corner_r, post_corner_r])
-                square([post_w - 2 * post_corner_r, post_w - 2 * post_corner_r], center = false);
-}
-
-// Tenon pockets along the contour (same grid as plate_posts), cut from z = -0.1.
-module plate_post_pockets() {
-    for (x = [2:post_step:frame_w - 2]) {
-        translate([x, 0, -0.1]) post_pocket();
-        translate([x, frame_d - post_w, -0.1]) post_pocket();
-    }
-    for (y = [post_w + post_step:post_step:frame_d - post_w - post_step]) {
-        translate([0, y, -0.1]) post_pocket();
-        translate([frame_w - post_w, y, -0.1]) post_pocket();
-    }
-}
-
-// Plate2 is a plain cube (no rounded contour): trim the tenon pockets at its
-// edges by intersecting with the plate footprint (slightly oversized in Z).
-module plate_post_pockets_trimmed() {
-    intersection() {
-        cube([frame_w + 0.2, frame_d + 0.2, post_pocket_d + 0.3]);
-        translate([0.1, 0.1, -0.1])
-            plate_post_pockets();
-    }
-}
-
-// --- Z positions: base (assembled) + explode offset per layer ---
-base_plate0 = 0;
-base_hub    = plate_t - recess_d;
-base_isol   = plate_t - recess_d;
-
-base_plate1 = plate_t + (usbhub_h - recess_d) + clearance;
-base_cal    = base_plate1 + plate_t - recess_d;
-
-base_plate2 = base_plate1 + plate_t + (librecal_h - recess_d) + clearance;
-base_vna    = base_plate2 + plate_t - recess_d;
-
 z_plate0 = base_plate0 + e_plate0;
 z_hub    = base_hub + e_hub;
 z_isol   = base_isol + e_isol;
@@ -176,52 +73,18 @@ z_cal    = base_cal + e_cal;
 z_plate2 = base_plate2 + e_plate2;
 z_vna    = base_vna + e_vna;
 
-// --- Frame footprint (see docs/layout.md, sized for LibreVNA B_6L + margin) ---
-frame_w = 150;   // mm, width (X)
-frame_d = 150;   // mm, depth (Y)
-
-// --- Component positions (shared across plates) ---
-vna_rim_f = 2.0;                          // LibreVNA front rim (mm), Y=0 side
-vna_x     = (frame_w - librevna_w) / 2;   // LibreVNA centered X (= 14 mm)
-
 // ============================================================
 // PLATE 0 - bottom, pockets for USB Hub + Isolator
+// Part geometry lives in plate0.scad (module Plate0)
 // ============================================================
-// Plate 0 pocket positions (shared)
-// Isolator rotated 90 deg: footprint in XY is usbisol_w x usbisol_l
-hub_x = vna_x;   // left edge aligned with LibreVNA / LibreCAL (= 14)
-hub_y = vna_rim_f + librevna_d - 20 - usbhub_w;   // output face 20mm short of LibreVNA back edge
-isol_x = hub_x + usbhub_l + 8;   // row total: 14+93+8+27 = 142 <= frame_w
-isol_y = hub_y + usbhub_w;  // Type-A output face (min Y after rot270) flush with hub output face (+Y)
-
 if (show_plate0) {
     color("#333333")
-    difference() {
-        plate_body(frame_bot_r);
+    Plate0();
 
-        // height = recess_d + 0.1: cutter extends above plate top (avoids Z-fighting)
-        translate([hub_x, hub_y, plate_t - recess_d])
-            cube([usbhub_l + 0.4, usbhub_w + 0.4, recess_d + 0.1]);
-
-        // Isolator rotated 90 deg: footprint is usbisol_w (X) x usbisol_l (Y)
-        translate([isol_x, isol_y, plate_t - recess_d])
-            cube([usbisol_w + 0.4, usbisol_l + 0.4, recess_d + 0.1]);
-    }
-
-    // Pocket floors (lighter gray, offset +0.01 to avoid Z-fighting)
-    color("#666666")
-    translate([hub_x, hub_y, plate_t - recess_d + 0.01])
-        cube([usbhub_l + 0.4, usbhub_w + 0.4, 0.1]);
-    translate([isol_x, isol_y, plate_t - recess_d + 0.01])
-        cube([usbisol_w + 0.4, usbisol_l + 0.4, 0.1]);
-}
-
-// --- Support posts along the contour (5x5 mm, every 20 mm) ---
-// Stands on plate0 top; the top post_pocket_d of each post is a tenon that
-// enters the bottom-face pockets of plate1/plate2. Kept OUTSIDE the show_plate0
-// block: in OpenSCAD a module call inside an if() body is ignored (only its
-// parameters are evaluated), so posts would not render there.
-if (show_plate0) {
+    // Support posts along the contour (5x5 mm, every 20 mm).
+    // Kept OUTSIDE a nested if() body: in OpenSCAD a module call inside an
+    // if() body is ignored (only its parameters are evaluated), so posts
+    // would not render there.
     color("#333333")
     translate([0, 0, plate_t])
         // h = base_plate1 - plate_t + post_pocket_d: the top part of each post
@@ -232,46 +95,23 @@ if (show_plate0) {
 
 // ============================================================
 // PLATE 1 - middle, pocket for LibreCAL (rotated 90 deg, USB faces +X)
-// After rotation: footprint is librecal_d x librecal_w in XY
-// Aligned to front-left corner of LibreVNA above
+// Part geometry lives in plate1.scad (module Plate1)
 // ============================================================
-cal_x = vna_x;        // same X as LibreVNA (14 mm from left edge)
-cal_y = vna_rim_f;    // same Y as LibreVNA (2 mm from front edge)
-
 if (show_plate1) {
     color("#333333")
     translate([0, 0, z_plate1])
-    difference() {
-        plate_body(frame_mid_r);
-
-        // height = recess_d + 0.1: cutter extends above plate top (avoids Z-fighting)
-        translate([cal_x, cal_y, plate_t - recess_d])
-            cube([librecal_d + 0.4, librecal_w + 0.4, recess_d + 0.1]);
-
-        // Tenon pockets in the BOTTOM face for the plate0 support posts (same XY grid).
-        // Cut from z = -0.1 up to post_pocket_d; stays below the top-face pocket cutters.
-        plate_post_pockets();
-    }
+        Plate1();
 }
 
 // ============================================================
 // PLATE 2 - top, pocket for LibreVNA B_6L
 // Front rim = vna_rim_f; Port1/Port2 protrude over the front edge
+// Part geometry lives in plate2.scad (module Plate2)
 // ============================================================
 if (show_plate2) {
     color("#333333")
     translate([0, 0, z_plate2])
-    difference() {
-        cube([frame_w, frame_d, plate_t]);
-
-        // height = recess_d + 0.1: cutter extends above plate top (avoids Z-fighting)
-        translate([vna_x, vna_rim_f, plate_t - recess_d])
-            cube([librevna_w + 0.4, librevna_d + 0.4, recess_d + 0.1]);
-
-        // Tenon pockets in the BOTTOM face for the plate0 support posts (same XY grid).
-        // Plate2 has no rounded contour: pockets are trimmed at the plate edges.
-        plate_post_pockets_trimmed();
-    }
+        Plate2();
 }
 
 // ============================================================
