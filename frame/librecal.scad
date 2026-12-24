@@ -3,7 +3,7 @@
 // Dimensions from docs/librecal.md
 // ============================================================
 
-show_preview = true;   // set to false before include in main.scad
+include <typec.scad>   // tc_open_w, tc_open_h, tc_depth
 
 // Body dimensions
 librecal_w = 60;     // mm, width (X axis)
@@ -21,10 +21,7 @@ sma_pos2 = librecal_d - 26;   // 47.5 mm from Y=0
 // SMA vertical center: 5.4 mm from bottom (docs/librecal.md)
 sma_z = 5.4;
 
-// Type-C opening (on end face Y=0, centered in X)
-typec_open_w = 8.48;
-typec_open_h = 2.76;
-typec_depth  = 5.68;
+// Type-C opening (on end face Y=0, centered in X): tc_open_w/tc_open_h/tc_depth from typec.scad
 typec_z      = 4.62;   // center height from bottom (docs/librecal.md)
 
 module LibreCAL() {
@@ -33,16 +30,16 @@ module LibreCAL() {
             cube([librecal_w, librecal_d, librecal_h]);
 
         // --- USB Type-C cutout: face Y=0, stadium shape extending +Y into body ---
-        typec_r = typec_open_h / 2;
-        typec_flat = typec_open_w - typec_open_h;
+        typec_r = tc_open_h / 2;
+        typec_flat = tc_open_w - tc_open_h;
         tc_cx = librecal_w / 2;
 
         translate([tc_cx - typec_flat/2, -1, typec_z - typec_r])
-            cube([typec_flat, typec_depth + 1, typec_open_h]);
+            cube([typec_flat, tc_depth + 1, tc_open_h]);
         translate([tc_cx - typec_flat/2, -1, typec_z])
-            rotate([-90, 0, 0]) cylinder(h = typec_depth + 1, r = typec_r);
+            rotate([-90, 0, 0]) cylinder(h = tc_depth + 1, r = typec_r);
         translate([tc_cx + typec_flat/2, -1, typec_z])
-            rotate([-90, 0, 0]) cylinder(h = typec_depth + 1, r = typec_r);
+            rotate([-90, 0, 0]) cylinder(h = tc_depth + 1, r = typec_r);
     }
 
     // --- SMA on face X=0 (PORT1, PORT3): protruding in -X direction ---
@@ -59,5 +56,3 @@ module LibreCAL() {
         rotate([0, 90, 0]) cylinder(h = sma_height + 0.5, r = sma_r);
 }
 
-// Standalone preview (suppressed when included from main.scad)
-if (show_preview) LibreCAL();

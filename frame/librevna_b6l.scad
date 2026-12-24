@@ -7,7 +7,7 @@
 // Back panel  = face at y=librevna_d (connectors protrude in +Y)
 // ============================================================
 
-show_preview = true;   // set to false before include in main.scad
+include <typec.scad>   // tc_open_w, tc_open_h, tc_depth
 
 // Body dimensions (rounded values)
 librevna_w = 122;    // mm, width (X axis)
@@ -38,9 +38,6 @@ sma_b_out_x = librevna_w - 27;      // OUT: 27mm from right (from spec)
 sma_b_z     = librevna_h / 2;       // centered in thickness
 
 // --- USB Type-C (back panel, face y=librevna_d) ---
-typec_open_w = 8.48;   // stadium width (X)
-typec_open_h = 2.76;   // stadium height (Z)
-typec_depth  = 5.68;   // cutout depth into body (Y)
 usb_c_x      = 64.26;  // from left edge (from spec)
 usb_c_z      = 9.18;   // center height from bottom plane (from spec)
 
@@ -57,18 +54,18 @@ module LibreVNA_B6L() {
             cube([librevna_w, librevna_d, librevna_h]);
 
         // --- USB Type-C cutout: back face (y=librevna_d), stadium extending into body ---
-        typec_r = typec_open_h / 2;
-        typec_flat = typec_open_w - typec_open_h;
+        typec_r = tc_open_h / 2;
+        typec_flat = tc_open_w - tc_open_h;
 
         // Flat center of stadium
-        translate([usb_c_x - typec_flat/2, librevna_d - typec_depth, usb_c_z - typec_r])
-            cube([typec_flat, typec_depth + 0.5, typec_open_h]);
+        translate([usb_c_x - typec_flat/2, librevna_d - tc_depth, usb_c_z - typec_r])
+            cube([typec_flat, tc_depth + 0.5, tc_open_h]);
         // Left semicircle end
-        translate([usb_c_x - typec_flat/2, librevna_d - typec_depth, usb_c_z])
-            rotate([-90, 0, 0]) cylinder(h = typec_depth + 0.5, r = typec_r);
+        translate([usb_c_x - typec_flat/2, librevna_d - tc_depth, usb_c_z])
+            rotate([-90, 0, 0]) cylinder(h = tc_depth + 0.5, r = typec_r);
         // Right semicircle end
-        translate([usb_c_x + typec_flat/2, librevna_d - typec_depth, usb_c_z])
-            rotate([-90, 0, 0]) cylinder(h = typec_depth + 0.5, r = typec_r);
+        translate([usb_c_x + typec_flat/2, librevna_d - tc_depth, usb_c_z])
+            rotate([-90, 0, 0]) cylinder(h = tc_depth + 0.5, r = typec_r);
 
         // --- Power connector cutout: back face (y=librevna_d), circular hole ---
         translate([power_x, librevna_d - power_depth, power_z])
@@ -102,5 +99,3 @@ module LibreVNA_B6L() {
         rotate([-90, 0, 0]) cylinder(h = sma_b_cyl_h + 0.5, r = sma_b_r);
 }
 
-// Standalone preview (suppressed when included from main.scad)
-if (show_preview) LibreVNA_B6L();
