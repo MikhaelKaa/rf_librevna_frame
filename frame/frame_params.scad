@@ -12,8 +12,7 @@ include <usb_isolator.scad>   // usbisol_l/w/h,   module USBIsolator()
 plate_t     = 5.0;   // plate thickness (mm)
 recess_d    = 2.0;   // component recess depth into plate (mm)
 clearance   = 0.5;   // gap above component before next plate (mm)
-frame_bot_r = 3.0;   // bottom plate corner radius (mm), vertical edges
-frame_mid_r = 5.0;   // middle plate corner radius (mm), vertical edges
+frame_corner_r = 5.0; // unified corner radius for all plates (mm), vertical edges
 
 // --- Frame footprint (see docs/layout.md, sized for LibreVNA B_6L + margin) ---
 frame_w = 150;   // mm, width (X)
@@ -69,14 +68,6 @@ module plate_post_pockets() {
     for (y = [post_w + post_step:post_step:frame_d - post_w - post_step]) {
         translate([0, y, -0.1]) post_pocket();
         translate([frame_w - post_w, y, -0.1]) post_pocket();
-    }
-}
-
-module plate_post_pockets_trimmed() {
-    intersection() {
-        cube([frame_w + 0.2, frame_d + 0.2, post_pocket_d + 0.3]);
-        translate([0.1, 0.1, -0.1])
-            plate_post_pockets();
     }
 }
 

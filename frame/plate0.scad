@@ -9,7 +9,7 @@ include <frame_params.scad>   // frame_w/d, plate_t, recess_d, post params, pock
 module Plate0() {
     color("#333333")
     difference() {
-        plate_body(frame_bot_r);
+        plate_body(frame_corner_r);
 
         // height = recess_d + 0.1: cutter extends above plate top (avoids Z-fighting)
         translate([hub_x, hub_y, plate_t - recess_d])
