@@ -297,6 +297,36 @@ if (show_cables && show_hub && show_vna && show_cal) {
         boot_l = 0,
         cable_color = "#444444"
     );
+    // --- Cable 4: Data Isolator (hub DATA IN Type-C -> USB Isolator output Type-A) ---
+    // Type-C штекер: жало вставлено на глубину tc_depth внутрь входа хаба (DATA IN),
+    // корпус снаружи входной панели (-Y), кабель выходит наружу
+    iso_tc_tip_y = hub_y;
+    iso_tc_exit  = [hub_x + hub_datain_x, iso_tc_tip_y - tc_depth + (dc_tc_plug_l + dc_tc_house_l + dc_tc_taper_l), z_hub + hub_in_z];
+
+    translate([hub_x + hub_datain_x, iso_tc_tip_y - tc_depth, z_hub + hub_in_z])
+        rotate([0, 0, 180])
+            DataPlug_TypeC();
+
+    // Type-A штекер: жало вставлено на глубину typea_depth внутрь выходного порта изолятора,
+    // корпус снаружи грани (-Y), кабель выходит наружу
+    iso_ta_tip_y = isol_y;
+    iso_ta_exit  = [isol_x + usbisol_w / 2, iso_ta_tip_y - typea_depth + (ta_plug_l + ta_house_l + ta_taper_l), z_isol + usbisol_h / 2];
+
+    translate([isol_x + usbisol_w / 2, iso_ta_tip_y - typea_depth, z_isol + usbisol_h / 2])
+        rotate([0, 0, 180])
+            DataPlug_TypeA();
+
+    iso_flex_l = data_total_l - (ta_plug_l + ta_house_l + ta_taper_l) - (dc_tc_plug_l + dc_tc_house_l + dc_tc_taper_l);
+    iso_dist   = norm(iso_tc_exit - iso_ta_exit);
+    iso_pull   = max(25, (iso_flex_l - iso_dist) / 2);
+
+    flexible_cable(
+        p0 = iso_ta_exit, dir0 = [0, 1, 0], pull0 = iso_pull,
+        p3 = iso_tc_exit, dir3 = [0, -1, 0], pull3 = iso_pull,
+        d = dc_cable_d,
+        boot_l = 0,
+        cable_color = "#444444"
+    );
 }
 
 

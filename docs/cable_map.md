@@ -21,6 +21,7 @@ X - координата оси разъёма от края A (тот же кр
 - Порт 2: данные VNA (ближайший к порту питания). data_cable.scad: конец Type-A в порт хаба, конец Type-C в USB разъём LibreVNA (docs/librevna_b6l.md).
 - Порт 3: свободен (резерв).
 - Порт 4: LibreCAL (крайний от края A). data_cable.scad: конец Type-A в порт хаба, конец Type-C в USB разъём LibreCAL (docs/librecal.md).
+- Вход хаба DATA IN (Type-C, X = usbhub_l - 18.5 по docs/usb_hub.md): data_cable.scad: конец Type-C в DATA IN хаба, конец Type-A в выходной разъём USB Isolator (docs/usb_isolator.md). Вход DC 5V остаётся занятым кабелем питания (порт 1).
 
 ## Открытые вопросы
 
