@@ -6,6 +6,9 @@
 
 include <typec.scad>   // tc_open_w, tc_open_h, tc_depth
 
+// Render quality: smooth circles for Type-C cutouts and connectors
+$fn = 64;
+
 // Body dimensions
 usbhub_l = 93;     // mm, length (X axis) - longest dim
 usbhub_w = 45.67;  // mm, width  (Y axis)
@@ -39,29 +42,30 @@ module USBHub() {
         typec_flat = tc_open_w - tc_open_h;    // 5.72 mm flat middle section
 
         // --- Input side (Y=0): Type-C stadium cutouts extending +Y into body ---
+        // Stadiums as hull of two end cylinders: single convex body per opening
         // DC 5V
-        translate([hub_dc_x - typec_flat/2, -1, hub_in_z - typec_r])
-            cube([typec_flat, tc_depth + 1, tc_open_h]);
-        translate([hub_dc_x - typec_flat/2, -1, hub_in_z])
-            rotate([-90, 0, 0]) cylinder(h = tc_depth + 1, r = typec_r);
-        translate([hub_dc_x + typec_flat/2, -1, hub_in_z])
-            rotate([-90, 0, 0]) cylinder(h = tc_depth + 1, r = typec_r);
+        hull() {
+            translate([hub_dc_x - typec_flat/2, -1, hub_in_z])
+                rotate([-90, 0, 0]) cylinder(h = tc_depth + 1, r = typec_r);
+            translate([hub_dc_x + typec_flat/2, -1, hub_in_z])
+                rotate([-90, 0, 0]) cylinder(h = tc_depth + 1, r = typec_r);
+        }
 
         // DATA IN
-        translate([hub_datain_x - typec_flat/2, -1, hub_in_z - typec_r])
-            cube([typec_flat, tc_depth + 1, tc_open_h]);
-        translate([hub_datain_x - typec_flat/2, -1, hub_in_z])
-            rotate([-90, 0, 0]) cylinder(h = tc_depth + 1, r = typec_r);
-        translate([hub_datain_x + typec_flat/2, -1, hub_in_z])
-            rotate([-90, 0, 0]) cylinder(h = tc_depth + 1, r = typec_r);
+        hull() {
+            translate([hub_datain_x - typec_flat/2, -1, hub_in_z])
+                rotate([-90, 0, 0]) cylinder(h = tc_depth + 1, r = typec_r);
+            translate([hub_datain_x + typec_flat/2, -1, hub_in_z])
+                rotate([-90, 0, 0]) cylinder(h = tc_depth + 1, r = typec_r);
+        }
 
         // --- Output side (Y=usbhub_w): Type-C stadium cutout extending -Y into body ---
-        translate([hub_out_tc_x - typec_flat/2, usbhub_w - tc_depth, hub_in_z - typec_r])
-            cube([typec_flat, tc_depth + 1, tc_open_h]);
-        translate([hub_out_tc_x - typec_flat/2, usbhub_w + 1, hub_in_z])
-            rotate([90, 0, 0]) cylinder(h = tc_depth + 1, r = typec_r);
-        translate([hub_out_tc_x + typec_flat/2, usbhub_w + 1, hub_in_z])
-            rotate([90, 0, 0]) cylinder(h = tc_depth + 1, r = typec_r);
+        hull() {
+            translate([hub_out_tc_x - typec_flat/2, usbhub_w + 1, hub_in_z])
+                rotate([90, 0, 0]) cylinder(h = tc_depth + 1, r = typec_r);
+            translate([hub_out_tc_x + typec_flat/2, usbhub_w + 1, hub_in_z])
+                rotate([90, 0, 0]) cylinder(h = tc_depth + 1, r = typec_r);
+        }
 
         // --- Output side: 3x Type-A square cutouts extending -Y into body ---
         translate([hub_out_ta1_x - typea_open_w/2, usbhub_w - typea_depth, hub_in_z - typea_open_h/2])

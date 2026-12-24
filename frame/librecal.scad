@@ -5,6 +5,9 @@
 
 include <typec.scad>   // tc_open_w, tc_open_h, tc_depth
 
+// Render quality: smooth circles for Type-C / SMA cutouts and connectors
+$fn = 64;
+
 // Body dimensions
 librecal_w = 60;     // mm, width (X axis)
 librecal_d = 73.5;   // mm, depth  (Y axis) - SMA side length
@@ -30,16 +33,17 @@ module LibreCAL() {
             cube([librecal_w, librecal_d, librecal_h]);
 
         // --- USB Type-C cutout: face Y=0, stadium shape extending +Y into body ---
+        // Stadium as hull of two end cylinders: single convex body, no seam artifacts
         typec_r = tc_open_h / 2;
         typec_flat = tc_open_w - tc_open_h;
         tc_cx = librecal_w / 2;
 
-        translate([tc_cx - typec_flat/2, -1, typec_z - typec_r])
-            cube([typec_flat, tc_depth + 1, tc_open_h]);
-        translate([tc_cx - typec_flat/2, -1, typec_z])
-            rotate([-90, 0, 0]) cylinder(h = tc_depth + 1, r = typec_r);
-        translate([tc_cx + typec_flat/2, -1, typec_z])
-            rotate([-90, 0, 0]) cylinder(h = tc_depth + 1, r = typec_r);
+        hull() {
+            translate([tc_cx - typec_flat/2, -1, typec_z])
+                rotate([-90, 0, 0]) cylinder(h = tc_depth + 1, r = typec_r);
+            translate([tc_cx + typec_flat/2, -1, typec_z])
+                rotate([-90, 0, 0]) cylinder(h = tc_depth + 1, r = typec_r);
+        }
     }
 
     // --- SMA on face X=0 (PORT1, PORT3): protruding in -X direction ---
