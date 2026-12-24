@@ -92,10 +92,11 @@ vna_x     = (frame_w - librevna_w) / 2;   // LibreVNA centered X (= 14 mm)
 // PLATE 0 - bottom, pockets for USB Hub + Isolator
 // ============================================================
 // Plate 0 pocket positions (shared)
-hub_x = 4;
-hub_y = (frame_d - usbhub_w) / 2;
-isol_x = hub_x + usbhub_l + 8;   // row total: 4+93+8+43 = 148 <= frame_w
-isol_y = (frame_d - usbisol_w) / 2;
+// Isolator rotated 90 deg: footprint in XY is usbisol_w x usbisol_l
+hub_x = vna_x;   // left edge aligned with LibreVNA / LibreCAL (= 14)
+hub_y = vna_rim_f + (librevna_d - usbhub_w) / 2;   // center aligned with LibreVNA center
+isol_x = hub_x + usbhub_l + 8;   // row total: 14+93+8+27 = 142 <= frame_w
+isol_y = (frame_d - usbisol_l) / 2;  // rotated: Y span = usbisol_l
 
 if (show_plate0) {
     color("#333333")
@@ -106,8 +107,9 @@ if (show_plate0) {
         translate([hub_x, hub_y, plate_t - recess_d])
             cube([usbhub_l + 0.4, usbhub_w + 0.4, recess_d + 0.1]);
 
+        // Isolator rotated 90 deg: footprint is usbisol_w (X) x usbisol_l (Y)
         translate([isol_x, isol_y, plate_t - recess_d])
-            cube([usbisol_l + 0.4, usbisol_w + 0.4, recess_d + 0.1]);
+            cube([usbisol_w + 0.4, usbisol_l + 0.4, recess_d + 0.1]);
     }
 
     // Pocket floors (lighter gray, offset +0.01 to avoid Z-fighting)
@@ -115,7 +117,7 @@ if (show_plate0) {
     translate([hub_x, hub_y, plate_t - recess_d + 0.01])
         cube([usbhub_l + 0.4, usbhub_w + 0.4, 0.1]);
     translate([isol_x, isol_y, plate_t - recess_d + 0.01])
-        cube([usbisol_l + 0.4, usbisol_w + 0.4, 0.1]);
+        cube([usbisol_w + 0.4, usbisol_l + 0.4, 0.1]);
 }
 
 // ============================================================
@@ -169,12 +171,15 @@ if (show_plate2) {
 // ============================================================
 
 if (show_hub)
-    translate([4, (frame_d - usbhub_w)/2, z_hub])
+    translate([hub_x, hub_y, z_hub])
         USBHub();
 
+// Rotated 90 deg CCW: footprint is usbisol_w (X) x usbisol_l (Y)
 if (show_isol)
-    translate([4 + usbhub_l + 8, (frame_d - usbisol_w)/2, z_isol])
-        USBIsolator();
+    translate([isol_x + usbisol_w/2, isol_y + usbisol_l/2, z_isol])
+        rotate([0, 0, 90])
+            translate([-usbisol_w/2, -usbisol_l/2, 0])
+                USBIsolator();
 
 // Rotated 90 deg CCW: USB faces +X, SMA ports face +/-Y
 // Front-left corner aligned to (cal_x, cal_y) = (vna_x, vna_rim_f)
@@ -215,36 +220,65 @@ if (show_cables && show_hub && show_vna && show_cal) {
     translate([vna_x + power_x, bj_tip_y - power_depth, z_vna + power_z])
         PowerPlug_Barrel();
 
-    // Гибкий участок между точками выхода кабеля из хвостовиков
+    // Гибкий участок: реальная длина кабеля минус хвостовики
+    pc_flex_l = total_l - (pc_plug_l + pc_house_l + taper_l) - (bj_plug_l + bj_house_l);  // ~120mm
+    pc_dist   = norm(bj_exit - pc_exit);
+    pc_pull   = max(25, (pc_flex_l - pc_dist) / 2);
+
     flexible_cable(
-        p0 = pc_exit, dir0 = [0, 1, 0], pull0 = 25,
-        p3 = bj_exit, dir3 = [0, 1, 0], pull3 = 25,
+        p0 = pc_exit, dir0 = [0, 1, 0], pull0 = pc_pull,
+        p3 = bj_exit, dir3 = [0, 1, 0], pull3 = pc_pull,
         d = cable_d,
         boot_l = 0,
         cable_color = "#222222"
     );
 
-    // --- Cable 2: Data VNA (hub port 3 Type-A #2 -> VNA USB Type-C) ---
+    // --- Cable 2: Data VNA (hub port 2 Type-A #1 -> VNA USB Type-C) ---
+    // Реальные штекеры из data_cable.scad + гибкий участок между хвостовиками.
+
+    // Type-A штекер: жало вставлено на глубину typea_depth внутрь порта хаба,
+    // корпус снаружи выходной панели (+Y), кабель выходит наружу
+    da_ta_tip_y = hub_y + usbhub_w;                          // грань выходной панели хаба
+    da_ta_exit  = [hub_x + hub_out_ta1_x, da_ta_tip_y - typea_depth + (ta_plug_l + ta_house_l + ta_taper_l), z_hub + hub_in_z];
+
+    translate([hub_x + hub_out_ta1_x, da_ta_tip_y - typea_depth, z_hub + hub_in_z])
+        DataPlug_TypeA();
+
+    // Type-C штекер: жало вставлено на глубину tc_depth внутрь USB порта VNA,
+    // корпус снаружи задней панели (+Y), кабель выходит наружу
+    da_tc_tip_y = vna_rim_f + librevna_d;                    // задняя панель LibreVNA
+    da_tc_exit  = [vna_x + usb_c_x, da_tc_tip_y - tc_depth + (dc_tc_plug_l + dc_tc_house_l + dc_tc_taper_l), z_vna + usb_c_z];
+
+    translate([vna_x + usb_c_x, da_tc_tip_y - tc_depth, z_vna + usb_c_z])
+        DataPlug_TypeC();
+
+    // Гибкий участок: реальная длина кабеля минус хвостовики
+    da_flex_l = data_total_l - (ta_plug_l + ta_house_l + ta_taper_l) - (dc_tc_plug_l + dc_tc_house_l + dc_tc_taper_l);  // ~129mm
+    da_dist   = norm(da_tc_exit - da_ta_exit);
+    da_pull   = max(25, (da_flex_l - da_dist) / 2);
+
     flexible_cable(
-        p0 = [hub_x + hub_out_ta2_x, hub_y + usbhub_w, z_hub + hub_in_z],
-        p3 = [vna_x + usb_c_x, vna_rim_f + librevna_d, z_vna + usb_c_z],
-        dir0 = [0, 1, 0],
-        dir3 = [0, 1, 0],
-        d = 3.88,
-        boot_l = 12,
-        boot_d = 6.5,
+        p0 = da_ta_exit, dir0 = [0, 1, 0], pull0 = da_pull,
+        p3 = da_tc_exit, dir3 = [0, 1, 0], pull3 = da_pull,
+        d = dc_cable_d,
+        boot_l = 0,
         cable_color = "#444444"
     );
 
     // --- Cable 3: Data LibreCAL (hub port 4 Type-A #3 -> LibreCAL USB Type-C) ---
+    cal_ta_exit = [hub_x + hub_out_ta3_x, hub_y + usbhub_w - typea_depth + (ta_plug_l + ta_house_l + ta_taper_l), z_hub + hub_in_z];
+    cal_tc_exit = [cal_x + librecal_d, cal_y + librecal_w / 2, z_cal + typec_z];
+
+    // Гибкий участок: реальная длина кабеля минус хвостовики
+    cal_flex_l = data_total_l - (ta_plug_l + ta_house_l + ta_taper_l) - (dc_tc_plug_l + dc_tc_house_l + dc_tc_taper_l);  // ~129mm
+    cal_dist   = norm(cal_tc_exit - cal_ta_exit);
+    cal_pull   = max(25, (cal_flex_l - cal_dist) / 2);
+
     flexible_cable(
-        p0 = [hub_x + hub_out_ta3_x, hub_y + usbhub_w, z_hub + hub_in_z],
-        p3 = [cal_x + librecal_d, cal_y + librecal_w / 2, z_cal + typec_z],
-        dir0 = [0, 1, 0],
-        dir3 = [1, 0, 0],
-        d = 3.88,
-        boot_l = 12,
-        boot_d = 6.5,
+        p0 = cal_ta_exit, dir0 = [0, 1, 0], pull0 = cal_pull,
+        p3 = cal_tc_exit, dir3 = [1, 0, 0], pull3 = cal_pull,
+        d = dc_cable_d,
+        boot_l = 0,
         cable_color = "#444444"
     );
 }
