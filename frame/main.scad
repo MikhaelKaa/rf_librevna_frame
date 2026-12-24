@@ -195,14 +195,32 @@ if (show_vna)
 
 if (show_cables && show_hub && show_vna && show_cal) {
     // --- Cable 1: Power (hub port 1 Type-C -> VNA barrel jack 3.5mm) ---
+    // Реальные штекеры из power_cable.scad + гибкий участок между хвостовиками.
+    // Пластины пока не учитываются: кабель проходит сквозь плоскости plate1/plate2,
+    // вырезы под него будут сделаны позже (TODO в docs/layout.md).
+
+    // Type-C штекер: жало вставлено на глубину tc_depth внутрь порта хаба,
+    // корпус снаружи выходной панели (+Y), кабель выходит наружу
+    pc_tip_y  = hub_y + usbhub_w;                       // грань выходной панели хаба
+    pc_exit   = [hub_x + hub_out_tc_x, pc_tip_y - tc_depth + (pc_plug_l + pc_house_l + taper_l), z_hub + hub_in_z];
+
+    translate([hub_x + hub_out_tc_x, pc_tip_y - tc_depth, z_hub + hub_in_z])
+        PowerPlug_TypeC();
+
+    // Barrel jack штекер: жало вставлено на глубину power_depth внутрь гнезда VNA,
+    // корпус снаружи задней панели (+Y), кабель выходит наружу
+    bj_tip_y  = vna_rim_f + librevna_d;                 // задняя панель LibreVNA
+    bj_exit   = [vna_x + power_x, bj_tip_y - power_depth + (bj_plug_l + bj_house_l), z_vna + power_z];
+
+    translate([vna_x + power_x, bj_tip_y - power_depth, z_vna + power_z])
+        PowerPlug_Barrel();
+
+    // Гибкий участок между точками выхода кабеля из хвостовиков
     flexible_cable(
-        p0 = [hub_x + hub_out_tc_x, hub_y + usbhub_w, z_hub + hub_in_z],
-        p3 = [vna_x + power_x, vna_rim_f + librevna_d, z_vna + power_z],
-        dir0 = [0, 1, 0],
-        dir3 = [0, 1, 0],
-        d = 3.88,
-        boot_l = 12,
-        boot_d = 6.5,
+        p0 = pc_exit, dir0 = [0, 1, 0], pull0 = 25,
+        p3 = bj_exit, dir3 = [0, 1, 0], pull3 = 25,
+        d = cable_d,
+        boot_l = 0,
         cable_color = "#222222"
     );
 
