@@ -81,10 +81,10 @@ post_positions = [
     [3 * frame_w / 4, frame_d - post_d / 2],                                                                               // back inner-2
     [frame_w - frame_corner_r, frame_d - post_d / 2],                                                                      // back-right corner
     // Left edge (X=0): two posts at 1/4 and 3/4 of the span between corners
-    [post_d / 2, frame_d / 4],                                                                                             // left inner-1
+    [post_d / 2, frame_d / 4 - 5],                                                                                        // left inner-1
     [post_d / 2, 3 * frame_d / 4],                                                                                        // left inner-2
     // Right edge (X=frame_w): two posts at 1/4 and 3/4 of the span between corners
-    [frame_w - post_d / 2, frame_d / 4],                                                                                   // right inner-1
+    [frame_w - post_d / 2, frame_d / 4 - 5],                                                                              // right inner-1
     [frame_w - post_d / 2, 3 * frame_d / 4]                                                                                // right inner-2
 ];
 
@@ -103,9 +103,9 @@ plate1_post_positions = [
     [frame_w / 4, frame_d - post_d / 2],                                                                                   // back inner-1 (clears the pocket)
     [3 * frame_w / 4, frame_d - post_d / 2],                                                                               // back inner-2
     [frame_w - frame_corner_r, frame_d - post_d / 2],                                                                      // back-right corner
-    [post_d / 2, frame_d / 4],                                                                                             // left inner-1 (clears the pocket)
+    [post_d / 2, frame_d / 4 - 5],                                                                                        // left inner-1 (clears the pocket)
     [post_d / 2, 3 * frame_d / 4],                                                                                        // left inner-2
-    [frame_w - post_d / 2, frame_d / 4],                                                                                  // right inner-1 (clears the pocket)
+    [frame_w - post_d / 2, frame_d / 4 - 5],                                                                              // right inner-1 (clears the pocket)
     [frame_w - post_d / 2, 3 * frame_d / 4]                                                                               // right inner-2
 ];
 

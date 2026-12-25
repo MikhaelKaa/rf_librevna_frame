@@ -36,6 +36,24 @@ module Plate0() {
         // Material removal window #2: free-space cutout (130 x 25 mm).
         translate([10, frame_d / 2 - 55 - 12.5, -0.1])
             roundrect(130, 25, 5.0, plate_t + 0.2);
+
+        // --- Stack strap slots: through-slots for tie-down strap binding all plates ---
+        // 3 x 24 mm, centered on the edge, 2 mm from plate edge (left/right/back).
+        strap_w = 3.0;   // mm, slot width (perpendicular to edge)
+        strap_l = 24.0;  // mm, slot length (along edge)
+        strap_edge_gap = 2.0;  // mm, gap from plate edge to nearest slot edge
+
+        // Left and right: long axis along Y, shifted 24 mm toward front (Y=0)
+        for (side = [-1, 1]) {
+            sx = (side == -1) ? strap_edge_gap : frame_w - strap_edge_gap - strap_w;
+            translate([sx, frame_d / 2 - 24 - strap_l / 2, -0.1])
+                cube([strap_w, strap_l, plate_t + 0.2]);
+        }
+
+        // Back: long axis along X, shifted 15 mm left from center
+        sy = frame_d - strap_edge_gap - strap_w;
+        translate([frame_w / 2 - 15 - strap_l / 2, sy, -0.1])
+            cube([strap_l, strap_w, plate_t + 0.2]);
     }
 
     // Pocket floors (lighter gray, offset +0.01 to avoid Z-fighting).
