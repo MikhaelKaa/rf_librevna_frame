@@ -8,9 +8,9 @@ include <librecal.scad>       // module LibreCAL()
 include <usb_hub.scad>        // module USBHub()
 include <usb_isolator.scad>   // module USBIsolator()
 include <power_cable.scad>    // module PowerCable(), PowerPlug_TypeC(), PowerPlug_Barrel()
-include <data_cable.scad>     // module DataCable(), PowerPlug_TypeA()
+include <data_cable.scad>     // module DataCable(), DataPlug_TypeA()
 
-PLATE_INCLUDED = true;   // сообщаем плитам: "включены из previews.scad, себя не рисуйте"
+PLATE_INCLUDED = true;   // tells plates: "included from previews.scad, don't render self"
 
 include <plate0.scad>         // module Plate0() - bottom plate with pockets for USB Hub + Isolator
 include <plate1.scad>         // module Plate1() - middle plate with pocket for LibreCAL

@@ -1,38 +1,38 @@
 // ============================================================
-// Датакабель: Type-C <-> USB Type-A, data_total_l мм
-// Локальная ось каждого штекера: +Y = направление выхода кабеля
-// Оригин: кончик штекера (вход в разъём)
+// Data cable: Type-C <-> USB Type-A, data_total_l mm
+// Local axis of each plug: +Y = cable exit direction
+// Origin: plug tip (connector entry)
 // ============================================================
 
-// --- Параметры Type-C сторона ---
-dc_tc_plug_w   = 8.38;   // ширина штекера Type-C (X)
-dc_tc_plug_h   = 2.4;    // высота штекера Type-C (Z)
-dc_tc_plug_l   = 7.0;    // длина штекера (Y)
+// --- Type-C side parameters ---
+dc_tc_plug_w   = 8.38;   // Type-C plug width (X)
+dc_tc_plug_h   = 2.4;    // Type-C plug height (Z)
+dc_tc_plug_l   = 7.0;    // plug length (Y)
 
-dc_tc_house_w  = 10.88;  // ширина корпуса штекера (X)
-dc_tc_house_h  = 6.2;    // высота корпуса штекера (Z)
-dc_tc_house_l  = 15.37;  // длина корпуса (Y)
+dc_tc_house_w  = 10.88;  // plug housing width (X)
+dc_tc_house_h  = 6.2;    // plug housing height (Z)
+dc_tc_house_l  = 15.37;  // housing length (Y)
 
-dc_tc_taper_l  = 10.0;   // хвостовик после корпуса Type-C
-dc_cable_d     = 3.88;   // диаметр кабеля
+dc_tc_taper_l  = 10.0;   // tail after the Type-C housing
+dc_cable_d     = 3.88;   // cable diameter
 
-// --- Параметры USB Type-A сторона ---
-ta_plug_w    = 12.0;   // ширина штекера Type-A (X)
-ta_plug_h    = 4.55;   // высота штекера Type-A (Z)
-ta_plug_l    = 10.0;   // длина металлической части (Y)
+// --- USB Type-A side parameters ---
+ta_plug_w    = 12.0;   // Type-A plug width (X)
+ta_plug_h    = 4.55;   // Type-A plug height (Z)
+ta_plug_l    = 10.0;   // metal part length (Y)
 
-ta_house_w   = ta_plug_w + 1.5;   // ширина корпуса (X) = 13.5
-ta_house_h   = ta_plug_h + 1.5;   // высота корпуса (Z) = 6.05
-ta_house_l   = 17.0;             // длина корпуса (Y)
+ta_house_w   = ta_plug_w + 1.5;   // housing width (X) = 13.5
+ta_house_h   = ta_plug_h + 1.5;   // housing height (Z) = 6.05
+ta_house_l   = 17.0;             // housing length (Y)
 
-ta_taper_l   = 12.0;             // хвостовик после корпуса Type-A
+ta_taper_l   = 12.0;             // tail after the Type-A housing
 
-// --- Длины кабелей (каждый свой) ---
-data_total_l     = 200.0;   // хаб -> LibreVNA / LibreCAL (Cable 2, Cable 3 в main.scad)
-data_iso_hub_l   = 300.0;   // изолятор <-> хаб (Cable 4 в main.scad), ~227 мм между концами + запас
+// --- Cable lengths (each its own) ---
+data_total_l     = 200.0;   // hub -> LibreVNA / LibreCAL (Cable 2, Cable 3 in main.scad)
+data_iso_hub_l   = 300.0;   // isolator <-> hub (Cable 4 in main.scad), ~227 mm between ends + margin
 
 // ============================================================
-// Вспомогательные модули
+// Helper modules
 // ============================================================
 
 module _dc_stadium(w, h, len) {
@@ -48,10 +48,10 @@ module _dc_ring(dia, y_pos) {
 }
 
 // ============================================================
-// DataPlug_TypeC() - штекер Type-C + корпус (для датакабеля)
-// Оригин: кончик штекера (вход в разъём)
-// +Y: направление выхода кабеля
-// Точка выхода кабеля: y = dc_tc_plug_l + dc_tc_house_l + dc_tc_taper_l = 32.37
+// DataPlug_TypeC() - Type-C plug + housing (for data cable)
+// Origin: plug tip (connector entry)
+// +Y: cable exit direction
+// Cable exit point: y = dc_tc_plug_l + dc_tc_house_l + dc_tc_taper_l
 // ============================================================
 module DataPlug_TypeC() {
     color("#999999")
@@ -74,13 +74,13 @@ module DataPlug_TypeC() {
 }
 
 // ============================================================
-// DataPlug_TypeA() - штекер USB Type-A + корпус (для датакабеля)
-// Оригин: кончик штекера (вход в разъём)
-// +Y: направление выхода кабеля
-// Точка выхода кабеля: y = ta_plug_l + ta_house_l + ta_taper_l = 39.0
+// DataPlug_TypeA() - USB Type-A plug + housing (for data cable)
+// Origin: plug tip (connector entry)
+// +Y: cable exit direction
+// Cable exit point: y = ta_plug_l + ta_house_l + ta_taper_l
 // ============================================================
 module DataPlug_TypeA() {
-    // Металлический штекер (прямоугольное сечение, без скруглений)
+    // Metal plug (rectangular cross-section, no rounding)
     color("#999999")
         translate([-ta_plug_w/2, 0, -ta_plug_h/2])
             cube([ta_plug_w, ta_plug_l + 0.2, ta_plug_h]);
@@ -102,12 +102,12 @@ module DataPlug_TypeA() {
 }
 
 // ============================================================
-// DataCable() - прямой кабель Type-C <-> USB Type-A (data_total_l)
-// Ось вдоль +Y, от 0 до data_total_l
+// DataCable() - straight cable Type-C <-> USB Type-A (data_total_l)
+// Axis along +Y, from 0 to data_total_l
 // ============================================================
 module DataCable() {
-    y_tc_exit = dc_tc_plug_l + dc_tc_house_l + dc_tc_taper_l;   // 32.37
-    y_ta_exit = ta_plug_l + ta_house_l + ta_taper_l;            // 39.0
+    y_tc_exit = dc_tc_plug_l + dc_tc_house_l + dc_tc_taper_l;
+    y_ta_exit = ta_plug_l + ta_house_l + ta_taper_l;
     _straight_l = data_total_l - y_tc_exit - y_ta_exit;
 
     DataPlug_TypeC();

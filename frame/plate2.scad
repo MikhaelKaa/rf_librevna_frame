@@ -1,7 +1,7 @@
 // ============================================================
 // PLATE 2 - top plate, pocket for LibreVNA B_6L
 // Module Plate2: renders the plate at Z=0 with tenon pockets.
-// Shared parameters and geometry from main.scad (include).
+// Shared parameters and geometry come from frame_params.scad (include).
 // ============================================================
 
 include <frame_params.scad>   // frame_w/d, plate_t, recess_d, post params, vna_x/vna_rim_f
@@ -24,8 +24,8 @@ module Plate2() {
         translate([0, 0, plate_t])
             plate1_post_pockets();
 
-        // Wire window: same through-cut as in plate1 (40 x 30 mm, rounded corners r = 5),
-        // centered at [frame_w/2 - 20, frame_d/2 + 50] for now - position/orientation TBD.
+        // Wire window: 40 x 30 mm through-cut with rounded corners (r = 5),
+        // centered at [frame_w/2 - 20, frame_d/2 + 50].
         translate([frame_w / 2 - 20 - cable_win_w / 2, frame_d / 2 + 50 - cable_win_d / 2, -0.1])
             roundrect(cable_win_w, cable_win_d, 5.0, plate_t + 0.2);
 
@@ -36,7 +36,7 @@ module Plate2() {
     }
 }
 
-// Standalone render: рисуем себя только если файл открыт напрямую,
-// а не включён из main.scad (там флажок PLATE_INCLUDED = true).
+// Standalone render: only draw self when this file is opened directly,
+// not when included from main.scad (which sets PLATE_INCLUDED = true).
 if (is_undef(PLATE_INCLUDED))
     Plate2();

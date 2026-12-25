@@ -1,5 +1,5 @@
 // ============================================================
-// LibreVNA Frame - Main Assembly (v3)
+// LibreVNA Frame - Main Assembly
 // 3 plates with recessed pockets, components as separate modules
 // Device files contain only parameters + modules; standalone previews live in previews.scad
 // Plate part files: plate0.scad / plate1.scad / plate2.scad (each renders one plate at Z=0)
@@ -9,7 +9,7 @@ include <frame_params.scad>   // frame_w/d, plate_t, recess_d, post params, pock
 include <cable.scad>          // flexible_cable()
 include <power_cable.scad>    // PowerPlug_TypeC, PowerPlug_Barrel + dims
 include <data_cable.scad>     // DataPlug_TypeA, DataPlug_TypeC + dims
-PLATE_INCLUDED = true;   // сообщаем плитам: "включены из main.scad, себя не рисуйте"
+PLATE_INCLUDED = true;        // tells plates: "included from main.scad, don't render self"
 
 include <plate0.scad>         // module Plate0() - bottom plate with pockets for USB Hub + Isolator
 include <plate1.scad>         // module Plate1() - middle plate with pocket for LibreCAL
@@ -139,28 +139,25 @@ if (show_vna)
 
 // --- Cable 1: Power (hub port 1 Type-C -> VNA barrel jack 3.5mm) ---
 if (show_cable_power) {
-    // Реальные штекеры из power_cable.scad + гибкий участок между хвостовиками.
-    // Пластины пока не учитываются: кабель проходит сквозь плоскости plate1/plate2,
-    // вырезы под него будут сделаны позже (TODO в docs/layout.md).
-
-    // Type-C штекер: жало вставлено на глубину tc_depth внутрь порта хаба,
-    // корпус снаружи выходной панели (+Y), кабель выходит наружу
-    pc_tip_y  = hub_y + usbhub_w;                       // грань выходной панели хаба
+    // Real plugs from power_cable.scad + flexible section between tails.
+    // Type-C plug: tip inserted tc_depth into the hub port,
+    // housing outside the output panel (+Y), cable exits outward
+    pc_tip_y  = hub_y + usbhub_w;                       // hub output panel edge
     pc_exit   = [hub_x + hub_out_tc_x, pc_tip_y - tc_depth + (pc_plug_l + pc_house_l + taper_l), z_hub + hub_in_z];
 
     translate([hub_x + hub_out_tc_x, pc_tip_y - tc_depth, z_hub + hub_in_z])
         PowerPlug_TypeC();
 
-    // Barrel jack штекер: жало вставлено на глубину power_depth внутрь гнезда VNA,
-    // корпус снаружи задней панели (+Y), кабель выходит наружу
-    bj_tip_y  = vna_rim_f + librevna_d;                 // задняя панель LibreVNA
+    // Barrel jack plug: tip inserted power_depth into the VNA socket,
+    // housing outside the back panel (+Y), cable exits outward
+    bj_tip_y  = vna_rim_f + librevna_d;                 // LibreVNA back panel
     bj_exit   = [vna_x + power_x, bj_tip_y - power_depth + (bj_plug_l + bj_house_l), z_vna + power_z];
 
     translate([vna_x + power_x, bj_tip_y - power_depth, z_vna + power_z])
         PowerPlug_Barrel();
 
-    // Гибкий участок: реальная длина кабеля минус хвостовики
-    pc_flex_l = total_l - (pc_plug_l + pc_house_l + taper_l) - (bj_plug_l + bj_house_l);  // ~120mm
+    // Flexible section: real cable length minus plug tails
+    pc_flex_l = total_l - (pc_plug_l + pc_house_l + taper_l) - (bj_plug_l + bj_house_l);
     pc_dist   = norm(bj_exit - pc_exit);
     pc_pull   = max(25, (pc_flex_l - pc_dist) / 2);
 
@@ -175,26 +172,26 @@ if (show_cable_power) {
 
 // --- Cable 2: Data VNA (hub port 2 Type-A #1 -> VNA USB Type-C) ---
 if (show_cable_vna_usb) {
-    // Реальные штекеры из data_cable.scad + гибкий участок между хвостовиками.
+    // Real plugs from data_cable.scad + flexible section between tails.
 
-    // Type-A штекер: жало вставлено на глубину typea_depth внутрь порта хаба,
-    // корпус снаружи выходной панели (+Y), кабель выходит наружу
-    da_ta_tip_y = hub_y + usbhub_w;                          // грань выходной панели хаба
+    // Type-A plug: tip inserted typea_depth into the hub port,
+    // housing outside the output panel (+Y), cable exits outward
+    da_ta_tip_y = hub_y + usbhub_w;                          // hub output panel edge
     da_ta_exit  = [hub_x + hub_out_ta1_x, da_ta_tip_y - typea_depth + (ta_plug_l + ta_house_l + ta_taper_l), z_hub + hub_in_z];
 
     translate([hub_x + hub_out_ta1_x, da_ta_tip_y - typea_depth, z_hub + hub_in_z])
         DataPlug_TypeA();
 
-    // Type-C штекер: жало вставлено на глубину tc_depth внутрь USB порта VNA,
-    // корпус снаружи задней панели (+Y), кабель выходит наружу
-    da_tc_tip_y = vna_rim_f + librevna_d;                    // задняя панель LibreVNA
+    // Type-C plug: tip inserted tc_depth into the VNA USB port,
+    // housing outside the back panel (+Y), cable exits outward
+    da_tc_tip_y = vna_rim_f + librevna_d;                    // LibreVNA back panel
     da_tc_exit  = [vna_x + usb_c_x, da_tc_tip_y - tc_depth + (dc_tc_plug_l + dc_tc_house_l + dc_tc_taper_l), z_vna + usb_c_z];
 
     translate([vna_x + usb_c_x, da_tc_tip_y - tc_depth, z_vna + usb_c_z])
         DataPlug_TypeC();
 
-    // Гибкий участок: реальная длина кабеля минус хвостовики
-    da_flex_l = data_total_l - (ta_plug_l + ta_house_l + ta_taper_l) - (dc_tc_plug_l + dc_tc_house_l + dc_tc_taper_l);  // ~129mm
+    // Flexible section: real cable length minus plug tails
+    da_flex_l = data_total_l - (ta_plug_l + ta_house_l + ta_taper_l) - (dc_tc_plug_l + dc_tc_house_l + dc_tc_taper_l);
     da_dist   = norm(da_tc_exit - da_ta_exit);
     da_pull   = max(25, (da_flex_l - da_dist) / 2);
 
@@ -209,27 +206,27 @@ if (show_cable_vna_usb) {
 
 // --- Cable 3: Data LibreCAL (hub port 4 Type-A #3 -> LibreCAL USB Type-C) ---
 if (show_cable_cal_usb) {
-    // Реальные штекеры из data_cable.scad + гибкий участок между хвостовиками.
+    // Real plugs from data_cable.scad + flexible section between tails.
 
-    // Type-A штекер: жало вставлено на глубину typea_depth внутрь порта хаба,
-    // корпус снаружи выходной панели (+Y), кабель выходит наружу
-    cal_ta_tip_y = hub_y + usbhub_w;                              // грань выходной панели хаба
+    // Type-A plug: tip inserted typea_depth into the hub port,
+    // housing outside the output panel (+Y), cable exits outward
+    cal_ta_tip_y = hub_y + usbhub_w;                              // hub output panel edge
     cal_ta_exit  = [hub_x + hub_out_ta3_x, cal_ta_tip_y - typea_depth + (ta_plug_l + ta_house_l + ta_taper_l), z_hub + hub_in_z];
 
     translate([hub_x + hub_out_ta3_x, cal_ta_tip_y - typea_depth, z_hub + hub_in_z])
         DataPlug_TypeA();
 
-    // Type-C штекер: жало вставлено на глубину tc_depth внутрь USB порта LibreCAL,
-    // корпус снаружи грани (+X), кабель выходит наружу
-    cal_tc_tip_x = cal_x + librecal_d;                            // грань с USB портом LibreCAL
+    // Type-C plug: tip inserted tc_depth into the LibreCAL USB port,
+    // housing outside the face (+X), cable exits outward
+    cal_tc_tip_x = cal_x + librecal_d;                            // LibreCAL USB port face
     cal_tc_exit  = [cal_tc_tip_x - tc_depth + (dc_tc_plug_l + dc_tc_house_l + dc_tc_taper_l), cal_y + librecal_w / 2, z_cal + typec_z];
 
     translate([cal_tc_tip_x - tc_depth, cal_y + librecal_w / 2, z_cal + typec_z])
         rotate([0, 0, -90])
             DataPlug_TypeC();
 
-    // Гибкий участок: реальная длина кабеля минус хвостовики
-    cal_flex_l = data_total_l - (ta_plug_l + ta_house_l + ta_taper_l) - (dc_tc_plug_l + dc_tc_house_l + dc_tc_taper_l);  // ~129mm
+    // Flexible section: real cable length minus plug tails
+    cal_flex_l = data_total_l - (ta_plug_l + ta_house_l + ta_taper_l) - (dc_tc_plug_l + dc_tc_house_l + dc_tc_taper_l);
     cal_dist   = norm(cal_tc_exit - cal_ta_exit);
     cal_pull   = max(25, (cal_flex_l - cal_dist) / 2);
 
@@ -244,7 +241,7 @@ if (show_cable_cal_usb) {
 
 // --- Cable 4: Data Isolator (hub DATA IN Type-C -> USB Isolator output Type-A) ---
 if (show_cable_isol) {
-    // 1. Type-C на входе хаба (грань y = hub_y, жало заходит внутрь в +Y, корпус торчит в -Y)
+    // 1. Type-C at hub input (face y = hub_y, tip goes in +Y, housing sticks out -Y)
     iso_tc_len  = dc_tc_plug_l + dc_tc_house_l + dc_tc_taper_l;
     iso_tc_tip  = [hub_x + hub_datain_x, hub_y + tc_depth, z_hub + hub_in_z];
     iso_tc_exit = iso_tc_tip + [0, -iso_tc_len, 0];
@@ -253,7 +250,7 @@ if (show_cable_isol) {
         rotate([0, 0, 180])
             DataPlug_TypeC();
 
-    // 2. Type-A на изоляторе (грань y = isol_y, жало заходит внутрь в +Y, корпус торчит в -Y)
+    // 2. Type-A at isolator (face y = isol_y, tip goes in +Y, housing sticks out -Y)
     iso_ta_len  = ta_plug_l + ta_house_l + ta_taper_l;
     iso_ta_tip  = [isol_x + usbisol_w / 2, isol_y + typea_depth, z_isol + usbisol_h / 2];
     iso_ta_exit = iso_ta_tip + [0, -iso_ta_len, 0];
@@ -262,7 +259,7 @@ if (show_cable_isol) {
         rotate([0, 0, 180])
             DataPlug_TypeA();
 
-    // 3. Гибкий провод: оба конца выходят в -Y (dir = [0, -1, 0])
+    // 3. Flexible wire: both ends exit in -Y (dir = [0, -1, 0])
     iso_flex_l = data_total_l - iso_ta_len - iso_tc_len;
     iso_dist   = norm(iso_tc_exit - iso_ta_exit);
     iso_pull   = max(25, (iso_flex_l - iso_dist) / 2);

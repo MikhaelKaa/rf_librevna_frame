@@ -95,21 +95,17 @@ peg_corner_inset = 0.5;   // mm per axis, inset of corner peg center from the po
 function is_corner(p) = (p[0] == frame_corner_r || p[0] == frame_w - frame_corner_r) && (p[1] == post_d / 2 || p[1] == frame_d - post_d / 2);
 
 // --- Plate 1 posts: same grid, minus positions that hit the LibreCAL pocket ---
-// LibreCAL footprint on plate1 (rotated 90 deg): X [cal_x, cal_x + librecal_d] = [14, 87.5],
-// Y [cal_y, cal_y + librecal_w] = [2, 62]. A post conflicts if its body (r = post_d/2)
-// intersects that rectangle: X in [11.5, 90] AND Y in [-0.5, 64.5]. Only front inner-1
-// (37.5, 2.5) satisfies both; all other positions clear the pocket on at least one axis.
 plate1_post_positions = [
     [frame_corner_r, post_d / 2],                                                                                          // front-left corner
-    [3 * frame_w / 4, post_d / 2],                                                                                        // front inner-2 (X=112.5 > cal_x + librecal_d)
+    [3 * frame_w / 4, post_d / 2],                                                                                        // front inner-2 (clears the pocket)
     [frame_w - frame_corner_r, post_d / 2],                                                                               // front-right corner
     [frame_corner_r, frame_d - post_d / 2],                                                                               // back-left corner
-    [frame_w / 4, frame_d - post_d / 2],                                                                                   // back inner-1 (Y=147.5 > cal_y + librecal_w)
+    [frame_w / 4, frame_d - post_d / 2],                                                                                   // back inner-1 (clears the pocket)
     [3 * frame_w / 4, frame_d - post_d / 2],                                                                               // back inner-2
     [frame_w - frame_corner_r, frame_d - post_d / 2],                                                                      // back-right corner
-    [post_d / 2, frame_d / 4],                                                                                             // left inner-1 (X=2.5 < cal_x)
+    [post_d / 2, frame_d / 4],                                                                                             // left inner-1 (clears the pocket)
     [post_d / 2, 3 * frame_d / 4],                                                                                        // left inner-2
-    [frame_w - post_d / 2, frame_d / 4],                                                                                  // right inner-1 (X=147.5 > cal_x + librecal_d)
+    [frame_w - post_d / 2, frame_d / 4],                                                                                  // right inner-1 (clears the pocket)
     [frame_w - post_d / 2, 3 * frame_d / 4]                                                                               // right inner-2
 ];
 

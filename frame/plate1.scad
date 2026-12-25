@@ -1,7 +1,7 @@
 // ============================================================
 // PLATE 1 - middle plate, pocket for LibreCAL (rotated 90 deg)
 // Module Plate1: renders the plate at Z=0 with tenon pockets.
-// Shared parameters and geometry from main.scad (include).
+// Shared parameters and geometry come from frame_params.scad (include).
 // ============================================================
 
 include <frame_params.scad>   // frame_w/d, plate_t, recess_d, post params, cal_x/cal_y
@@ -25,13 +25,11 @@ module Plate1() {
         translate([0, 0, plate_t])
             plate1_post_pockets();
 
-        // Wire window: 56 x 60 mm through-cut with rounded corners (r = 5),
-        // X [19..75], Y [80..140] - expanded toward zero from original 40x30.
+        // Wire window: 56 x 60 mm through-cut with rounded corners (r = 5).
         translate([19, 80, -0.1])
             roundrect(56, 60, 5.0, plate_t + 0.2);
 
-        // Wire window #2: rotated 90 deg (30 x 80 mm), centered at [frame_w/2 + 40, frame_d/2],
-        // X [100..130], Y [35..115] - doubled in length along Y.
+        // Wire window #2: rotated 90 deg (30 x 80 mm), centered at [frame_w/2 + 40, frame_d/2].
         translate([frame_w / 2 + 40, frame_d / 2, -0.1])
             rotate([0, 0, 90])
                 translate([-80 / 2, -cable_win_d / 2, 0])
@@ -54,7 +52,7 @@ module Plate1() {
         plate1_posts(base_plate2 - base_plate1 - plate_t);
 }
 
-// Standalone render: рисуем себя только если файл открыт напрямую,
-// а не включён из main.scad (там флажок PLATE_INCLUDED = true).
+// Standalone render: only draw self when this file is opened directly,
+// not when included from main.scad (which sets PLATE_INCLUDED = true).
 if (is_undef(PLATE_INCLUDED))
     Plate1();

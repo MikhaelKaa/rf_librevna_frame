@@ -28,8 +28,8 @@ module USBIsolator() {
             cube([usbisol_l, usbisol_w, usbisol_h]);
 
         // --- Input: Type-C stadium cutout on X=0 face, extending +X into body ---
-        typec_r = tc_open_h / 2;               // 1.38 mm radius
-        typec_flat = tc_open_w - tc_open_h;    // 5.72 mm flat middle section
+        typec_r = tc_open_h / 2;
+        typec_flat = tc_open_w - tc_open_h;
 
         hull() {
             translate([-1, usbisol_in_pos[1] - typec_flat/2, usbisol_in_pos[2]])

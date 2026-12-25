@@ -1,36 +1,36 @@
 // ============================================================
-// Кабель питания LibreVNA: Type-C <-> Barrel jack 3.5mm
-// Модули штекеров для сборки + прямой кабель для preview
-// Локальная ось каждого штекера: +Y = направление выхода кабеля
-// Оригин: кончик штекера (вход в разъём)
+// LibreVNA power cable: Type-C <-> Barrel jack 3.5mm
+// Plug modules for assembly + straight cable for preview
+// Local axis of each plug: +Y = cable exit direction
+// Origin: plug tip (connector entry)
 // ============================================================
 
-// --- Параметры Type-C сторона ---
-pc_plug_w    = 8.38;   // ширина штекера Type-C (X)
-pc_plug_h    = 2.4;    // высота штекера Type-C (Z)
-pc_plug_l    = 7.0;    // длина штекера (Y)
+// --- Type-C side parameters ---
+pc_plug_w    = 8.38;   // Type-C plug width (X)
+pc_plug_h    = 2.4;    // Type-C plug height (Z)
+pc_plug_l    = 7.0;    // plug length (Y)
 
-pc_house_w   = 10.88;  // ширина корпуса штекера (X)
-pc_house_h   = 6.2;    // высота корпуса штекера (Z)
-pc_house_l   = 15.37;  // длина корпуса (Y)
+pc_house_w   = 10.88;  // plug housing width (X)
+pc_house_h   = 6.2;    // plug housing height (Z)
+pc_house_l   = 15.37;  // housing length (Y)
 
-taper_l      = 10.0;   // хвостовик (strain relief) после корпуса Type-C
-cable_d      = 3.88;   // диаметр кабеля
+taper_l      = 10.0;   // tail (strain relief) after the Type-C housing
+cable_d      = 3.88;   // cable diameter
 
-// --- Параметры Barrel Jack сторона ---
-bj_plug_d    = 3.5;    // диаметр штекера barrel jack
-bj_plug_l    = 8.53;   // длина штекера barrel jack
-bj_house_d   = 6.5;    // диаметр корпуса barrel jack
-bj_house_l   = 24.0;   // длина корпуса barrel jack
+// --- Barrel Jack side parameters ---
+bj_plug_d    = 3.5;    // barrel jack plug diameter
+bj_plug_l    = 8.53;   // barrel jack plug length
+bj_house_d   = 6.5;    // barrel jack housing diameter
+bj_house_l   = 24.0;   // barrel jack housing length
 
-// --- Общая длина (для preview) ---
+// --- Overall length (for preview) ---
 total_l      = 185.0;
 
 // ============================================================
-// Вспомогательные модули
+// Helper modules
 // ============================================================
 
-// Stadium-сечение (скругленный прямоугольник), ось вдоль +Y
+// Stadium cross-section (rounded rectangle), axis along +Y
 module _stadium(w, h, len) {
     off_x = max(0, (w - h)) / 2;
     hull() {
@@ -39,77 +39,76 @@ module _stadium(w, h, len) {
     }
 }
 
-// Тонкое кольцо (сечение) для hull-переходов
+// Thin ring (cross-section) for hull transitions
 module _ring(dia, y_pos) {
     translate([0, y_pos, 0]) rotate([-90, 0, 0]) cylinder(h=0.2, d=dia, $fn=32);
 }
 
 // ============================================================
-// PowerPlug_TypeC() - штекер Type-C + корпус
-// Оригин: кончик штекера (вход в разъём)
-// +Y: направление выхода кабеля
-// Точка выхода кабеля: y = pc_plug_l + pc_house_l + taper_l
+// PowerPlug_TypeC() - Type-C plug + housing
+// Origin: plug tip (connector entry)
+// +Y: cable exit direction
+// Cable exit point: y = pc_plug_l + pc_house_l + taper_l
 // ============================================================
 module PowerPlug_TypeC() {
-    // Металлический штекер (от 0 до pc_plug_l)
+    // Metal plug (from 0 to pc_plug_l)
     color("#999999")
         _stadium(pc_plug_w, pc_plug_h, pc_plug_l + 0.2);
 
-    // Корпус + хвостовик (единое тело)
+    // Housing + tail (single body)
     color("#2a2a2a")
     union() {
-        // Корпус Type-C (от pc_plug_l до pc_plug_l+pc_house_l)
+        // Type-C housing (from pc_plug_l to pc_plug_l+pc_house_l)
         translate([0, pc_plug_l, 0])
             _stadium(pc_house_w, pc_house_h, pc_house_l);
 
-        // Хвостовик: плавное сужение от корпуса к кабелю
+        // Tail: smooth taper from housing to cable
         hull() {
             translate([0, pc_plug_l + pc_house_l - 0.2, 0])
                 _stadium(pc_house_w, pc_house_h, 0.2);
             _ring(cable_d, pc_plug_l + pc_house_l + taper_l);
         }
 
-        // Короткий участок кабеля (хвостовик)
+        // Short cable section (tail)
         translate([0, pc_plug_l + pc_house_l - 0.2, 0])
             rotate([-90, 0, 0]) cylinder(h = taper_l + 0.4, d = cable_d, $fn=32);
     }
 }
 
 // ============================================================
-// PowerPlug_Barrel() - штекер barrel jack + корпус
-// Оригин: кончик штекера (вход в разъём)
-// +Y: направление выхода кабеля
-// Точка выхода кабеля: y = bj_plug_l + bj_house_l
+// PowerPlug_Barrel() - barrel jack plug + housing
+// Origin: plug tip (connector entry)
+// +Y: cable exit direction
+// Cable exit point: y = bj_plug_l + bj_house_l
 // ============================================================
 module PowerPlug_Barrel() {
-    // Металлический штекер (от 0 до bj_plug_l)
+    // Metal plug (from 0 to bj_plug_l)
     color("#999999")
         translate([0, -0.2, 0])
             rotate([-90, 0, 0]) cylinder(h = bj_plug_l + 0.4, d = bj_plug_d, $fn=32);
 
-    // Корпус barrel jack (от bj_plug_l до bj_plug_l+bj_house_l)
+    // Barrel jack housing (from bj_plug_l to bj_plug_l+bj_house_l)
     color("#2a2a2a")
         translate([0, bj_plug_l - 0.2, 0])
             rotate([-90, 0, 0]) cylinder(h = bj_house_l + 0.4, d = bj_house_d, $fn=32);
 }
 
 // ============================================================
-// PowerCable() - прямой кабель Type-C <-> Barrel jack (185mm)
-// Ось вдоль +Y, от 0 до total_l
+// PowerCable() - straight cable Type-C <-> Barrel jack (185mm)
+// Axis along +Y, from 0 to total_l
 // ============================================================
 module PowerCable() {
-    y_tc_exit = pc_plug_l + pc_house_l + taper_l;   // 32.37
+    y_tc_exit = pc_plug_l + pc_house_l + taper_l;
     _straight_l = total_l - y_tc_exit - bj_plug_l - bj_house_l;
-    // _straight_l = 185 - 32.37 - 8.53 - 24 = 120.1mm
 
     PowerPlug_TypeC();
 
-    // Прямой участок кабеля
+    // Straight cable section
     color("#2a2a2a")
         translate([0, y_tc_exit - 0.2, 0])
             rotate([-90, 0, 0]) cylinder(h = _straight_l + 0.4, d = cable_d, $fn=32);
 
-    // Barrel jack сторона (жало наружу в +Y, корпус навстречу кабелю)
+    // Barrel jack side (tip outward in +Y, housing facing the cable)
     translate([0, total_l, 0])
         rotate([0, 0, 180])
             PowerPlug_Barrel();

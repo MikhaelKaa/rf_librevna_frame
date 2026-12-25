@@ -1,7 +1,7 @@
 // ============================================================
 // PLATE 0 - bottom plate, pockets for USB Hub + Isolator
 // Module Plate0: renders the plate at Z=0 with support posts.
-// Shared parameters and geometry from main.scad (include).
+// Shared parameters and geometry come from frame_params.scad (include).
 // ============================================================
 
 include <frame_params.scad>   // frame_w/d, plate_t, recess_d, post params, pocket positions
@@ -29,13 +29,11 @@ module Plate0() {
         translate([isol_x + 7, isol_y + 7, -0.1])
             roundrect(usbisol_w - 14, usbisol_l - 14, 5.0, plate_t + 0.2);
 
-        // Material removal window: free space cutout (95 x 40 mm), X from 10 to 105, centered at [57.5, frame_d/2 + 45]
-        // for now - position/orientation TBD.
+        // Material removal window: free-space cutout (95 x 40 mm).
         translate([10, frame_d / 2 + 45 - 20, -0.1])
             roundrect(95, 40, 5.0, plate_t + 0.2);
 
-        // Material removal window #2: smaller cutout (130 x 25 mm), X from 10 to 140, centered at [75, frame_d/2 - 55]
-        // for now - position/orientation TBD.
+        // Material removal window #2: free-space cutout (130 x 25 mm).
         translate([10, frame_d / 2 - 55 - 12.5, -0.1])
             roundrect(130, 25, 5.0, plate_t + 0.2);
     }
@@ -67,7 +65,7 @@ module Plate0() {
         plate_posts(base_plate1 - plate_t);
 }
 
-// Standalone render: рисуем себя только если файл открыт напрямую,
-// а не включён из main.scad (там флажок PLATE_INCLUDED = true).
+// Standalone render: only draw self when this file is opened directly,
+// not when included from main.scad (which sets PLATE_INCLUDED = true).
 if (is_undef(PLATE_INCLUDED))
     Plate0();
