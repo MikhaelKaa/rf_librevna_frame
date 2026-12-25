@@ -176,7 +176,7 @@ base_vna    = base_plate2 + plate_t - recess_d;
 
 // --- Plate 1 wire window: single through-cut for the cables running between
 // hub output face and LibreCAL / LibreVNA connectors (see docs/cable_map.md).
-cable_win_w = 40.0;   // mm, window width along X
+cable_win_w = 70.0;   // mm, window width along X
 cable_win_d = 30.0;   // mm, window depth along Y
 
 // --- Component positions (shared across plates) ---

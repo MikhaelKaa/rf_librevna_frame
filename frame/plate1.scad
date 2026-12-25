@@ -25,9 +25,11 @@ module Plate1() {
         translate([0, 0, plate_t])
             plate1_post_pockets();
 
-        // Wire window: 56 x 60 mm through-cut with rounded corners (r = 5).
+        // Wire window: 70 x 60 mm through-cut with rounded corners (r = 5).
+        // Width matches the cable window on plate2 above; left edge kept at x=19
+        // so the gap to the frame's left edge is unchanged (extends toward +X).
         translate([19, 80, -0.1])
-            roundrect(56, 60, 5.0, plate_t + 0.2);
+            roundrect(70, 60, 5.0, plate_t + 0.2);
 
         // Wire window #2: rotated 90 deg (30 x 80 mm), centered at [frame_w/2 + 40, frame_d/2].
         // Purpose: lightening cutout (reduces printed material weight).
