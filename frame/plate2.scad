@@ -15,7 +15,7 @@ module Plate2() {
         translate([vna_x, vna_rim_f, plate_t - recess_d])
             cube([librevna_w + 0.4, librevna_d + 0.4, recess_d + 0.1]);
 
-        // Round peg pockets in the BOTTOM face for the plate0 support posts (same XY grid).
+        // Thin peg pockets in the BOTTOM face for the plate0 support posts (same XY grid).
         plate_post_pockets();
     }
 }

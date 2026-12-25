@@ -15,8 +15,8 @@ module Plate1() {
         translate([cal_x, cal_y, plate_t - recess_d])
             cube([librecal_d + 0.4, librecal_w + 0.4, recess_d + 0.1]);
 
-        // Round peg pockets in the BOTTOM face for the plate0 support posts (same XY grid).
-        // Cut from z = -0.1 up to peg_h; stays below the top-face pocket cutter.
+        // Thin peg pockets in the BOTTOM face for the plate0 support posts (same XY grid).
+        // Cut from z = -0.1 up to peg_h + 0.3; stays below the top-face pocket cutter.
         plate_post_pockets();
     }
 }
