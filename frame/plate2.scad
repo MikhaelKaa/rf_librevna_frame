@@ -12,8 +12,8 @@ module Plate2() {
         plate_body(frame_corner_r);
 
         // height = recess_d + 0.1: cutter extends above plate top (avoids Z-fighting)
-        translate([vna_x, vna_rim_f, plate_t - recess_d])
-            cube([librevna_w + 0.4, librevna_d + 0.4, recess_d + 0.1]);
+        translate([vna_x - 0.3, vna_rim_f - 0.3, plate_t - recess_d])
+            cube([librevna_w + 0.6, librevna_d + 0.6, recess_d + 0.1]);
 
         // Thin peg pockets in the BOTTOM face for the plate0 support posts (same XY grid).
         plate_post_pockets();
@@ -28,6 +28,11 @@ module Plate2() {
         // centered at [frame_w/2 - 20, frame_d/2 + 50] for now - position/orientation TBD.
         translate([frame_w / 2 - 20 - cable_win_w / 2, frame_d / 2 + 50 - cable_win_d / 2, -0.1])
             roundrect(cable_win_w, cable_win_d, 5.0, plate_t + 0.2);
+
+        // Wire window: under the LibreVNA pocket (footprint librevna_w x librevna_d),
+        // each side 7 mm smaller than the VNA footprint: [librevna_w - 14] x [librevna_d - 14], same center.
+        translate([vna_x + 7, vna_rim_f + 7, -0.1])
+            roundrect(librevna_w - 14, librevna_d - 14, 5.0, plate_t + 0.2);
     }
 }
 

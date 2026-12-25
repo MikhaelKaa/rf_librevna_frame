@@ -12,8 +12,8 @@ module Plate1() {
         plate_body(frame_corner_r);
 
         // height = recess_d + 0.1: cutter extends above plate top (avoids Z-fighting)
-        translate([cal_x, cal_y, plate_t - recess_d])
-            cube([librecal_d + 0.4, librecal_w + 0.4, recess_d + 0.1]);
+        translate([cal_x - 0.3, cal_y - 0.3, plate_t - recess_d])
+            cube([librecal_d + 0.6, librecal_w + 0.6, recess_d + 0.1]);
 
         // Thin peg pockets in the BOTTOM face for the plate0 support posts (same XY grid).
         // Cut from z = -0.1 up to peg_h + 0.3; stays below the top-face pocket cutter.
@@ -25,17 +25,17 @@ module Plate1() {
         translate([0, 0, plate_t])
             plate1_post_pockets();
 
-        // Wire window: single 40 x 30 mm through-cut with rounded corners (r = 5),
-        // centered at [frame_w/2 - 20, frame_d/2 + 50] for now - position/orientation TBD.
-        translate([frame_w / 2 - 20 - cable_win_w / 2, frame_d / 2 + 50 - cable_win_d / 2, -0.1])
-            roundrect(cable_win_w, cable_win_d, 5.0, plate_t + 0.2);
+        // Wire window: 56 x 60 mm through-cut with rounded corners (r = 5),
+        // X [19..75], Y [80..140] - expanded toward zero from original 40x30.
+        translate([19, 80, -0.1])
+            roundrect(56, 60, 5.0, plate_t + 0.2);
 
-        // Wire window #2: rotated 90 deg (30 x 40 mm), centered at [frame_w/2 + 40, frame_d/2]
-        // for now - position/orientation TBD.
+        // Wire window #2: rotated 90 deg (30 x 80 mm), centered at [frame_w/2 + 40, frame_d/2],
+        // X [100..130], Y [35..115] - doubled in length along Y.
         translate([frame_w / 2 + 40, frame_d / 2, -0.1])
             rotate([0, 0, 90])
-                translate([-cable_win_w / 2, -cable_win_d / 2, 0])
-                    roundrect(cable_win_w, cable_win_d, 5.0, plate_t + 0.2);
+                translate([-80 / 2, -cable_win_d / 2, 0])
+                    roundrect(80, cable_win_d, 5.0, plate_t + 0.2);
 
         // Wire window #3: under the LibreCAL pocket (rotated footprint librecal_d x librecal_w),
         // each side 7 mm smaller: [librecal_d - 14] x [librecal_w - 14], same center as the pocket.
@@ -45,11 +45,13 @@ module Plate1() {
 
     // Support posts (round, d=5 mm): same perimeter grid as plate0, minus front inner-1
     // which would intersect the LibreCAL pocket (see frame_params.scad).
-    // h = base_plate2 - base_plate1: post body ends flush with the bottom face of
-    // plate2; only the thin peg (peg_h) enters its top-face pockets.
+    // h = gap between plate1 top and plate2 bottom:
+    //   base_plate2 - (base_plate1 + plate_t) = (librecal_h - recess_d) + clearance.
+    // Post body ends flush with the bottom face of plate2; only the thin peg (peg_h)
+    // enters its bottom-face pockets.
     color("#333333")
     translate([0, 0, plate_t])
-        plate1_posts(base_plate2 - base_plate1);
+        plate1_posts(base_plate2 - base_plate1 - plate_t);
 }
 
 // Standalone render: рисуем себя только если файл открыт напрямую,

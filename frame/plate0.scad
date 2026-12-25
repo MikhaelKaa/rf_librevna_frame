@@ -12,12 +12,12 @@ module Plate0() {
         plate_body(frame_corner_r);
 
         // height = recess_d + 0.1: cutter extends above plate top (avoids Z-fighting)
-        translate([hub_x, hub_y, plate_t - recess_d])
-            cube([usbhub_l + 0.4, usbhub_w + 0.4, recess_d + 0.1]);
+        translate([hub_x - 0.3, hub_y - 0.3, plate_t - recess_d])
+            cube([usbhub_l + 0.6, usbhub_w + 0.6, recess_d + 0.1]);
 
         // Isolator rotated 90 deg: footprint is usbisol_w (X) x usbisol_l (Y)
-        translate([isol_x, isol_y, plate_t - recess_d])
-            cube([usbisol_w + 0.4, usbisol_l + 0.4, recess_d + 0.1]);
+        translate([isol_x - 0.3, isol_y - 0.3, plate_t - recess_d])
+            cube([usbisol_w + 0.6, usbisol_l + 0.6, recess_d + 0.1]);
 
         // Wire window: under the USB Hub pocket, each side 7 mm smaller than the hub
         // footprint (usbhub_l x usbhub_w): [usbhub_l - 14] x [usbhub_w - 14], same center.
@@ -44,14 +44,14 @@ module Plate0() {
     // Hub and isolator pocket floors are cut by their wire windows so the through-holes stay open from above.
     color("#666666")
     difference() {
-        translate([hub_x, hub_y, plate_t - recess_d + 0.01])
-            cube([usbhub_l + 0.4, usbhub_w + 0.4, 0.1]);
+        translate([hub_x - 0.3, hub_y - 0.3, plate_t - recess_d + 0.01])
+            cube([usbhub_l + 0.6, usbhub_w + 0.6, 0.1]);
         translate([hub_x + 7, hub_y + 7, plate_t - recess_d])
             roundrect(usbhub_l - 14, usbhub_w - 14, 5.0, 0.3);
     }
     difference() {
-        translate([isol_x, isol_y, plate_t - recess_d + 0.01])
-            cube([usbisol_w + 0.4, usbisol_l + 0.4, 0.1]);
+        translate([isol_x - 0.3, isol_y - 0.3, plate_t - recess_d + 0.01])
+            cube([usbisol_w + 0.6, usbisol_l + 0.6, 0.1]);
         translate([isol_x + 7, isol_y + 7, plate_t - recess_d])
             roundrect(usbisol_w - 14, usbisol_l - 14, 5.0, 0.3);
     }
