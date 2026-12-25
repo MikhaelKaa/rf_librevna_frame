@@ -260,6 +260,7 @@ if (show_cable_isol) {
             DataPlug_TypeA();
 
     // 3. Flexible wire: both ends exit in -Y (dir = [0, -1, 0])
+    // TODO: should use data_iso_hub_l (300 mm) instead of data_total_l (200 mm), see docs/cable_map.md
     iso_flex_l = data_total_l - iso_ta_len - iso_tc_len;
     iso_dist   = norm(iso_tc_exit - iso_ta_exit);
     iso_pull   = max(25, (iso_flex_l - iso_dist) / 2);

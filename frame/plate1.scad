@@ -30,6 +30,7 @@ module Plate1() {
             roundrect(56, 60, 5.0, plate_t + 0.2);
 
         // Wire window #2: rotated 90 deg (30 x 80 mm), centered at [frame_w/2 + 40, frame_d/2].
+        // Purpose: lightening cutout (reduces printed material weight).
         translate([frame_w / 2 + 40, frame_d / 2, -0.1])
             rotate([0, 0, 90])
                 translate([-80 / 2, -cable_win_d / 2, 0])
