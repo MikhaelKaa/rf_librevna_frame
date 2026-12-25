@@ -9,6 +9,8 @@ include <frame_params.scad>   // frame_w/d, plate_t, recess_d, post params, pock
 include <cable.scad>          // flexible_cable()
 include <power_cable.scad>    // PowerPlug_TypeC, PowerPlug_Barrel + dims
 include <data_cable.scad>     // DataPlug_TypeA, DataPlug_TypeC + dims
+PLATE_INCLUDED = true;   // сообщаем плитам: "включены из main.scad, себя не рисуйте"
+
 include <plate0.scad>         // module Plate0() - bottom plate with pockets for USB Hub + Isolator
 include <plate1.scad>         // module Plate1() - middle plate with pocket for LibreCAL
 include <plate2.scad>         // module Plate2() - top plate with pocket for LibreVNA B_6L

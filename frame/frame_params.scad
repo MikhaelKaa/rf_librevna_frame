@@ -26,6 +26,15 @@ module plate_body(cr) {
                 square([frame_w - 2 * cr, frame_d - 2 * cr], center = false);
 }
 
+// Rounded rectangle (XY), size w x d from origin [0,0], corner radius r.
+// Extruded to height h (center = false). Used for through-cut windows etc.
+module roundrect(w, d, r, h) {
+    linear_extrude(height = h, center = false, convexity = 10)
+        offset(r = r, $fn = 32)
+            translate([r, r])
+                square([w - 2 * r, d - 2 * r], center = false);
+}
+
 // --- Support posts: round, 4 corners + 2 per edge, evenly spaced along each side ---
 post_d        = 5.0;   // post diameter (mm)
 
@@ -168,6 +177,11 @@ base_cal    = base_plate1 + plate_t - recess_d;
 
 base_plate2 = base_plate1 + plate_t + (librecal_h - recess_d) + clearance;
 base_vna    = base_plate2 + plate_t - recess_d;
+
+// --- Plate 1 wire window: single through-cut for the cables running between
+// hub output face and LibreCAL / LibreVNA connectors (see docs/cable_map.md).
+cable_win_w = 40.0;   // mm, window width along X
+cable_win_d = 30.0;   // mm, window depth along Y
 
 // --- Component positions (shared across plates) ---
 vna_rim_f = 2.0;                          // LibreVNA front rim (mm), Y=0 side

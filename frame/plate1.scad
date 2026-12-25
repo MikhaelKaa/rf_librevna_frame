@@ -24,6 +24,23 @@ module Plate1() {
         // Cut from z = plate_t - 0.3 up to plate_t + 0.1; stays above the bottom-face cutters.
         translate([0, 0, plate_t])
             plate1_post_pockets();
+
+        // Wire window: single 40 x 30 mm through-cut with rounded corners (r = 5),
+        // centered at [frame_w/2 - 20, frame_d/2 + 50] for now - position/orientation TBD.
+        translate([frame_w / 2 - 20 - cable_win_w / 2, frame_d / 2 + 50 - cable_win_d / 2, -0.1])
+            roundrect(cable_win_w, cable_win_d, 5.0, plate_t + 0.2);
+
+        // Wire window #2: rotated 90 deg (30 x 40 mm), centered at [frame_w/2 + 40, frame_d/2]
+        // for now - position/orientation TBD.
+        translate([frame_w / 2 + 40, frame_d / 2, -0.1])
+            rotate([0, 0, 90])
+                translate([-cable_win_w / 2, -cable_win_d / 2, 0])
+                    roundrect(cable_win_w, cable_win_d, 5.0, plate_t + 0.2);
+
+        // Wire window #3: under the LibreCAL pocket (rotated footprint librecal_d x librecal_w),
+        // each side 7 mm smaller: [librecal_d - 14] x [librecal_w - 14], same center as the pocket.
+        translate([cal_x + 7, cal_y + 7, -0.1])
+            roundrect(librecal_d - 14, librecal_w - 14, 5.0, plate_t + 0.2);
     }
 
     // Support posts (round, d=5 mm): same perimeter grid as plate0, minus front inner-1
@@ -34,3 +51,8 @@ module Plate1() {
     translate([0, 0, plate_t])
         plate1_posts(base_plate2 - base_plate1);
 }
+
+// Standalone render: рисуем себя только если файл открыт напрямую,
+// а не включён из main.scad (там флажок PLATE_INCLUDED = true).
+if (is_undef(PLATE_INCLUDED))
+    Plate1();

@@ -18,14 +18,43 @@ module Plate0() {
         // Isolator rotated 90 deg: footprint is usbisol_w (X) x usbisol_l (Y)
         translate([isol_x, isol_y, plate_t - recess_d])
             cube([usbisol_w + 0.4, usbisol_l + 0.4, recess_d + 0.1]);
+
+        // Wire window: under the USB Hub pocket, each side 7 mm smaller than the hub
+        // footprint (usbhub_l x usbhub_w): [usbhub_l - 14] x [usbhub_w - 14], same center.
+        translate([hub_x + 7, hub_y + 7, -0.1])
+            roundrect(usbhub_l - 14, usbhub_w - 14, 5.0, plate_t + 0.2);
+
+        // Wire window: under the USB Isolator pocket, each side 7 mm smaller than the
+        // isolator footprint (usbisol_w x usbisol_l): [usbisol_w - 14] x [usbisol_l - 14], same center.
+        translate([isol_x + 7, isol_y + 7, -0.1])
+            roundrect(usbisol_w - 14, usbisol_l - 14, 5.0, plate_t + 0.2);
+
+        // Material removal window: free space cutout (95 x 40 mm), X from 10 to 105, centered at [57.5, frame_d/2 + 45]
+        // for now - position/orientation TBD.
+        translate([10, frame_d / 2 + 45 - 20, -0.1])
+            roundrect(95, 40, 5.0, plate_t + 0.2);
+
+        // Material removal window #2: smaller cutout (130 x 25 mm), X from 10 to 140, centered at [75, frame_d/2 - 55]
+        // for now - position/orientation TBD.
+        translate([10, frame_d / 2 - 55 - 12.5, -0.1])
+            roundrect(130, 25, 5.0, plate_t + 0.2);
     }
 
-    // Pocket floors (lighter gray, offset +0.01 to avoid Z-fighting)
+    // Pocket floors (lighter gray, offset +0.01 to avoid Z-fighting).
+    // Hub and isolator pocket floors are cut by their wire windows so the through-holes stay open from above.
     color("#666666")
-    translate([hub_x, hub_y, plate_t - recess_d + 0.01])
-        cube([usbhub_l + 0.4, usbhub_w + 0.4, 0.1]);
-    translate([isol_x, isol_y, plate_t - recess_d + 0.01])
-        cube([usbisol_w + 0.4, usbisol_l + 0.4, 0.1]);
+    difference() {
+        translate([hub_x, hub_y, plate_t - recess_d + 0.01])
+            cube([usbhub_l + 0.4, usbhub_w + 0.4, 0.1]);
+        translate([hub_x + 7, hub_y + 7, plate_t - recess_d])
+            roundrect(usbhub_l - 14, usbhub_w - 14, 5.0, 0.3);
+    }
+    difference() {
+        translate([isol_x, isol_y, plate_t - recess_d + 0.01])
+            cube([usbisol_w + 0.4, usbisol_l + 0.4, 0.1]);
+        translate([isol_x + 7, isol_y + 7, plate_t - recess_d])
+            roundrect(usbisol_w - 14, usbisol_l - 14, 5.0, 0.3);
+    }
 
     // Support posts (round, d=5 mm): 4 corners + 2 per edge.
     // Corner posts inset by frame_corner_r to clear rounded plate corners;
@@ -37,3 +66,8 @@ module Plate0() {
     translate([0, 0, plate_t])
         plate_posts(base_plate1 - plate_t);
 }
+
+// Standalone render: рисуем себя только если файл открыт напрямую,
+// а не включён из main.scad (там флажок PLATE_INCLUDED = true).
+if (is_undef(PLATE_INCLUDED))
+    Plate0();

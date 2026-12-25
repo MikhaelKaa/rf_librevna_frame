@@ -23,5 +23,15 @@ module Plate2() {
         // Cut from z = plate_t - 0.3 up to plate_t + 0.1; stays above the bottom-face cutters.
         translate([0, 0, plate_t])
             plate1_post_pockets();
+
+        // Wire window: same through-cut as in plate1 (40 x 30 mm, rounded corners r = 5),
+        // centered at [frame_w/2 - 20, frame_d/2 + 50] for now - position/orientation TBD.
+        translate([frame_w / 2 - 20 - cable_win_w / 2, frame_d / 2 + 50 - cable_win_d / 2, -0.1])
+            roundrect(cable_win_w, cable_win_d, 5.0, plate_t + 0.2);
     }
 }
+
+// Standalone render: рисуем себя только если файл открыт напрямую,
+// а не включён из main.scad (там флажок PLATE_INCLUDED = true).
+if (is_undef(PLATE_INCLUDED))
+    Plate2();
