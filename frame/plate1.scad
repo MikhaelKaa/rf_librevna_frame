@@ -18,5 +18,19 @@ module Plate1() {
         // Thin peg pockets in the BOTTOM face for the plate0 support posts (same XY grid).
         // Cut from z = -0.1 up to peg_h + 0.3; stays below the top-face pocket cutter.
         plate_post_pockets();
+
+        // Thin peg pockets in the TOP face for the plate1 support posts (same grid as
+        // plate0, minus front inner-1 which hits the LibreCAL pocket on this plate).
+        // Cut from z = plate_t - 0.3 up to plate_t + 0.1; stays above the bottom-face cutters.
+        translate([0, 0, plate_t])
+            plate1_post_pockets();
     }
+
+    // Support posts (round, d=5 mm): same perimeter grid as plate0, minus front inner-1
+    // which would intersect the LibreCAL pocket (see frame_params.scad).
+    // h = base_plate2 - base_plate1: post body ends flush with the bottom face of
+    // plate2; only the thin peg (peg_h) enters its top-face pockets.
+    color("#333333")
+    translate([0, 0, plate_t])
+        plate1_posts(base_plate2 - base_plate1);
 }

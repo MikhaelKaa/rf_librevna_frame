@@ -17,5 +17,11 @@ module Plate2() {
 
         // Thin peg pockets in the BOTTOM face for the plate0 support posts (same XY grid).
         plate_post_pockets();
+
+        // Thin peg pockets in the TOP face for the plate1 support posts (same grid as
+        // plate0, minus front inner-1 which hits the LibreCAL pocket on plate1).
+        // Cut from z = plate_t - 0.3 up to plate_t + 0.1; stays above the bottom-face cutters.
+        translate([0, 0, plate_t])
+            plate1_post_pockets();
     }
 }

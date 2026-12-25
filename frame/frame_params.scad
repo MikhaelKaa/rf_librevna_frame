@@ -85,6 +85,49 @@ peg_corner_inset = 0.5;   // mm per axis, inset of corner peg center from the po
 
 function is_corner(p) = (p[0] == frame_corner_r || p[0] == frame_w - frame_corner_r) && (p[1] == post_d / 2 || p[1] == frame_d - post_d / 2);
 
+// --- Plate 1 posts: same grid, minus positions that hit the LibreCAL pocket ---
+// LibreCAL footprint on plate1 (rotated 90 deg): X [cal_x, cal_x + librecal_d] = [14, 87.5],
+// Y [cal_y, cal_y + librecal_w] = [2, 62]. A post conflicts if its body (r = post_d/2)
+// intersects that rectangle: X in [11.5, 90] AND Y in [-0.5, 64.5]. Only front inner-1
+// (37.5, 2.5) satisfies both; all other positions clear the pocket on at least one axis.
+plate1_post_positions = [
+    [frame_corner_r, post_d / 2],                                                                                          // front-left corner
+    [3 * frame_w / 4, post_d / 2],                                                                                        // front inner-2 (X=112.5 > cal_x + librecal_d)
+    [frame_w - frame_corner_r, post_d / 2],                                                                               // front-right corner
+    [frame_corner_r, frame_d - post_d / 2],                                                                               // back-left corner
+    [frame_w / 4, frame_d - post_d / 2],                                                                                   // back inner-1 (Y=147.5 > cal_y + librecal_w)
+    [3 * frame_w / 4, frame_d - post_d / 2],                                                                               // back inner-2
+    [frame_w - frame_corner_r, frame_d - post_d / 2],                                                                      // back-right corner
+    [post_d / 2, frame_d / 4],                                                                                             // left inner-1 (X=2.5 < cal_x)
+    [post_d / 2, 3 * frame_d / 4],                                                                                        // left inner-2
+    [frame_w - post_d / 2, frame_d / 4],                                                                                  // right inner-1 (X=147.5 > cal_x + librecal_d)
+    [frame_w - post_d / 2, 3 * frame_d / 4]                                                                               // right inner-2
+];
+
+// Peg shift for the four corner posts kept on plate1 (all four corners are in the list).
+function is_plate1_corner(p) = (p[0] == frame_corner_r || p[0] == frame_w - frame_corner_r) && (p[1] == post_d / 2 || p[1] == frame_d - post_d / 2);
+
+// Peg shift vector for a plate1 post position: inward by peg_corner_inset on both
+// axes for corner posts, [0,0] otherwise.
+function plate1_peg_shift_for(p) = is_plate1_corner(p) ? [sign(frame_w / 2 - p[0]) * peg_corner_inset, sign(frame_d / 2 - p[1]) * peg_corner_inset] : [0, 0];
+
+// Plate 1 posts + thin pegs (same layout as plate_posts(), minus front inner-1).
+module plate1_posts(h) {
+    for (p = plate1_post_positions)
+        translate([p[0], p[1], 0]) post_with_peg(h, plate1_peg_shift_for(p));
+}
+
+// Blind peg pockets in the plate2 bottom face: same XY grid as plate1_posts().
+module plate1_peg_pocket(peg_shift = [0, 0]) {
+    translate([peg_shift[0], peg_shift[1], -0.1])
+        cylinder(h = peg_h + 0.3, r = peg_d / 2 + post_clear, $fn = 32);
+}
+
+module plate1_post_pockets() {
+    for (p = plate1_post_positions)
+        translate([p[0], p[1], 0]) plate1_peg_pocket(plate1_peg_shift_for(p));
+}
+
 // Peg shift vector for a given post position: inward by peg_corner_inset on both
 // axes for corner posts, [0,0] otherwise.
 function peg_shift_for(p) = is_corner(p) ? [sign(frame_w / 2 - p[0]) * peg_corner_inset, sign(frame_d / 2 - p[1]) * peg_corner_inset] : [0, 0];
