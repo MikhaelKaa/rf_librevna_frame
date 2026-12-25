@@ -80,17 +80,6 @@ z_vna    = base_vna + e_vna;
 if (show_plate0) {
     color("#333333")
     Plate0();
-
-    // Support posts along the contour (5x5 mm, every 20 mm).
-    // Kept OUTSIDE a nested if() body: in OpenSCAD a module call inside an
-    // if() body is ignored (only its parameters are evaluated), so posts
-    // would not render there.
-    color("#333333")
-    translate([0, 0, plate_t])
-        // h = base_plate1 - plate_t + post_pocket_d: the top part of each post
-        // is a tenon that enters the bottom-face pockets of plate1 by post_pocket_d;
-        // in exploded view it protrudes below plate1 by exactly post_clear*2 per side.
-        plate_posts(base_plate1 - plate_t + post_pocket_d);
 }
 
 // ============================================================

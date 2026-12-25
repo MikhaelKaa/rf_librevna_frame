@@ -27,13 +27,12 @@ module Plate0() {
     translate([isol_x, isol_y, plate_t - recess_d + 0.01])
         cube([usbisol_w + 0.4, usbisol_l + 0.4, 0.1]);
 
-    // Support posts along the contour (5x5 mm, every 20 mm).
-    // h = base_plate1 - plate_t + post_pocket_d: the top part of each post is a
-    // tenon that enters the bottom-face pockets of plate1 by post_pocket_d.
+    // Support posts (round, d=5 mm): 4 corners + 2 per edge, evenly spaced along each side.
+    // Posts sit flush with the outer edges of the plate (no margin).
+    // See post_positions in frame_params.scad.
+    // h = base_plate1 - plate_t: post tops sit flush with the bottom face of plate1;
+    // a round peg on top of each post enters the bottom-face pockets by peg_h.
     color("#333333")
     translate([0, 0, plate_t])
-        plate_posts(base_plate1 - plate_t + post_pocket_d);
+        plate_posts(base_plate1 - plate_t);
 }
-
-// Standalone preview: render Plate0 at Z=0
-Plate0();

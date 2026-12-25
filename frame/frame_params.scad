@@ -26,49 +26,68 @@ module plate_body(cr) {
                 square([frame_w - 2 * cr, frame_d - 2 * cr], center = false);
 }
 
-// --- Support posts: along the bottom plate contour (5x5 mm), every 20 mm ---
-post_w        = 5.0;   // post width (mm), both axes
-post_step     = 20.0;  // spacing between posts (mm)
-post_corner_r = 1.5;   // corner radius for posts (mm)
+// --- Support posts: round, 4 corners + 2 per edge, evenly spaced along each side ---
+post_d        = 5.0;   // post diameter (mm)
 
-// Post-tenon / pocket fit:
-post_pocket_d = 2.5;   // mm, tenon depth into upper plates (from bottom face)
-post_clear    = 0.25;  // mm per side, fit clearance for printed parts
+// Post peg / pocket fit:
+peg_d         = 2.0;   // mm, round peg diameter on top of each post
+peg_h         = 2.0;   // mm, peg height (= depth into upper plate bottom face)
+post_clear    = 0.15;  // mm per side, fit clearance for printed parts
 
+// Posts sit flush with the outer edges of the plate (no margin). The corner posts
+// are inset by frame_corner_r along each edge so they clear the rounded plate corners.
 module post(h) {
-    linear_extrude(height = h, center = false)
-        offset(r = post_corner_r, $fn = 16)
-            translate([post_corner_r, post_corner_r])
-                square([post_w - 2 * post_corner_r, post_w - 2 * post_corner_r], center = false);
+    cylinder(h = h, r = post_d / 2, $fn = 32);
 }
+
+// Round peg on top of a post: enters the upper plate bottom face by peg_h.
+module post_peg() {
+    translate([0, 0, 0])
+        cylinder(h = peg_h, r = peg_d / 2, $fn = 32);
+}
+
+// Post + round peg as one unit: both centered at [0,0], so they can never drift apart.
+module post_with_peg(h) {
+    post(h);
+    translate([0, 0, h]) post_peg();
+}
+
+// Post positions (XY), one shared list for posts on plate0 and peg pockets in
+// the bottom faces of plate1/plate2: 4 corners + 2 per edge, evenly spaced.
+// Each side has 3 posts total (corner-to-corner span divided into 3 equal gaps).
+post_positions = [
+    // Front edge (Y=0): corner posts inset by frame_corner_r, two inner posts at 1/3 and 2/3 of the usable span
+    [frame_corner_r, post_d / 2],                                                                                          // front-left corner
+    [frame_corner_r + (frame_w - 2 * frame_corner_r) / 3, post_d / 2],                                                     // front inner-1
+    [frame_corner_r + 2 * (frame_w - 2 * frame_corner_r) / 3, post_d / 2],                                                 // front inner-2
+    [frame_w - post_d - frame_corner_r, post_d / 2],                                                                       // front-right corner
+    // Back edge (Y=frame_d-post_d): same layout
+    [frame_corner_r, frame_d - post_d / 2],                                                                           // back-left corner
+    [frame_corner_r + (frame_w - 2 * frame_corner_r) / 3, frame_d - post_d / 2],                                      // back inner-1
+    [frame_corner_r + 2 * (frame_w - 2 * frame_corner_r) / 3, frame_d - post_d / 2],                                  // back inner-2
+    [frame_w - post_d - frame_corner_r, frame_d - post_d / 2],                                                        // back-right corner
+    // Left edge (X=0): two posts at 1/3 and 2/3 of the usable span between corners
+    [post_d / 2, frame_corner_r + (frame_d - 2 * frame_corner_r) / 3],                                                     // left inner-1
+    [post_d / 2, frame_corner_r + 2 * (frame_d - 2 * frame_corner_r) / 3],                                                 // left inner-2
+    // Right edge (X=frame_w-post_d): two posts at 1/3 and 2/3 of the usable span between corners
+    [frame_w - post_d / 2, frame_corner_r + (frame_d - 2 * frame_corner_r) / 3],                                      // right inner-1
+    [frame_w - post_d / 2, frame_corner_r + 2 * (frame_d - 2 * frame_corner_r) / 3]                                   // right inner-2
+];
 
 module plate_posts(h) {
-    for (x = [2:post_step:frame_w - 2]) {
-        translate([x, 0, 0]) post(h);
-        translate([x, frame_d - post_w, 0]) post(h);
-    }
-    for (y = [post_w + post_step:post_step:frame_d - post_w - post_step]) {
-        translate([0, y, 0]) post(h);
-        translate([frame_w - post_w, y, 0]) post(h);
-    }
+    for (p = post_positions)
+        translate([p[0], p[1], 0]) post_with_peg(h);
 }
 
-module post_pocket() {
-    linear_extrude(height = post_pocket_d + 0.1, center = false)
-        offset(r = post_clear, $fn = 16)
-            translate([post_corner_r, post_corner_r])
-                square([post_w - 2 * post_corner_r, post_w - 2 * post_corner_r], center = false);
+// Round peg pockets in the upper plate bottom face: same XY grid as plate_posts().
+module post_peg_pocket() {
+    translate([0, 0, -0.1])
+        cylinder(h = peg_h + 0.1, r = peg_d / 2 + post_clear, $fn = 32);
 }
 
 module plate_post_pockets() {
-    for (x = [2:post_step:frame_w - 2]) {
-        translate([x, 0, -0.1]) post_pocket();
-        translate([x, frame_d - post_w, -0.1]) post_pocket();
-    }
-    for (y = [post_w + post_step:post_step:frame_d - post_w - post_step]) {
-        translate([0, y, -0.1]) post_pocket();
-        translate([frame_w - post_w, y, -0.1]) post_pocket();
-    }
+    for (p = post_positions)
+        translate([p[0], p[1], 0]) post_peg_pocket();
 }
 
 // --- Z positions: base (assembled) ---
