@@ -28,13 +28,12 @@ module Plate0() {
         cube([usbisol_w + 0.4, usbisol_l + 0.4, 0.1]);
 
     // Support posts (round, d=5 mm): 4 corners + 2 per edge.
-    // Centers on the outer perimeter: outer faces flush with all three plates;
-    // corner posts trimmed by the plate contour (plate_2d) in frame_params.scad.
+    // Corner posts inset by frame_corner_r to clear rounded plate corners;
+    // inner posts at 1/4 and 3/4 of the full span for symmetric layout.
     // See post_positions / plate_posts() in frame_params.scad.
-    // h = base_plate1 - plate_t + peg_h: the top peg_h of each post is a thin
-    // positioning peg that enters the bottom-face pockets of plate1/plate2 by
-    // peg_h; the post body itself ends flush with their bottom face.
+    // h = base_plate1 - plate_t: post body ends flush with the bottom face of
+    // plate1/plate2; only the thin peg (peg_h) enters their bottom-face pockets.
     color("#333333")
     translate([0, 0, plate_t])
-        plate_posts(base_plate1 - plate_t + peg_h);
+        plate_posts(base_plate1 - plate_t);
 }

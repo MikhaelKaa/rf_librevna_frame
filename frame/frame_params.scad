@@ -36,17 +36,16 @@ post_clear    = 0.4;   // mm per side, assembly clearance for printed parts
 
 // Posts sit flush with the outer edges of the plate: centers on the perimeter,
 // so each post spans [c - post_d/2, c + post_d/2] and its outer face lands exactly
-// on x = 0 / y = 0 / x = frame_w / y = frame_d. Corner posts are trimmed by the
-// plate contour (intersection with plate_2d) so their outer corner follows the
-// rounded plate radius instead of sticking out as a square.
+// on x = 0 / y = 0 / x = frame_w / y = frame_d. Corner posts are inset by
+// frame_corner_r along each edge so they clear the rounded plate corners;
+// inner posts at 1/4 and 3/4 of the full span for symmetric layout.
 module post(h) {
     cylinder(h = h, r = post_d / 2, $fn = 32);
 }
 
 // Thin positioning peg on top of a post: enters the upper plate bottom face by peg_h.
 // Corner posts shift the peg center inward (peg_corner_inset per axis) so the
-// cylindrical peg stays fully inside the trimmed corner area and does not cross
-// the rounded cut edge.
+// cylindrical peg stays fully inside the corner area and does not cross the edge.
 module post_peg(peg_shift = [0, 0]) {
     translate([peg_shift[0], peg_shift[1], 0])
         cylinder(h = peg_h, r = peg_d / 2, $fn = 32);
@@ -59,32 +58,32 @@ module post_with_peg(h, peg_shift = [0, 0]) {
 }
 
 // Post positions (XY), one shared list for posts on plate0 and peg pockets in
-// the bottom faces of plate1/plate2: 4 corners + 2 per edge.
-// Centers sit exactly on the outer perimeter (flush with all three plates).
+// the bottom faces of plate1/plate2: 4 corners + 2 per edge, evenly spaced.
+// Each side has 3 posts total (corner-to-corner span divided into 3 equal gaps).
 post_positions = [
-    // Front edge (Y=0): corner centers at x = post_d/2 and frame_w - post_d/2, inner posts at 1/3 and 2/3 of the span
-    [post_d / 2, post_d / 2],                                                                                             // front-left corner
-    [(frame_w + post_d) / 3, post_d / 2],                                                                                 // front inner-1
-    [(2 * frame_w - post_d) / 3, post_d / 2],                                                                             // front inner-2
-    [frame_w - post_d / 2, post_d / 2],                                                                                   // front-right corner
+    // Front edge (Y=0): corner posts inset by frame_corner_r, two inner posts at 1/3 and 2/3 of the usable span
+    [frame_corner_r, post_d / 2],                                                                                          // front-left corner
+    [frame_w / 4, post_d / 2],                                                                                             // front inner-1
+    [3 * frame_w / 4, post_d / 2],                                                                                        // front inner-2
+    [frame_w - frame_corner_r, post_d / 2],                                                                                // front-right corner
     // Back edge (Y=frame_d): same layout
-    [post_d / 2, frame_d - post_d / 2],                                                                                   // back-left corner
-    [(frame_w + post_d) / 3, frame_d - post_d / 2],                                                                       // back inner-1
-    [(2 * frame_w - post_d) / 3, frame_d - post_d / 2],                                                                   // back inner-2
-    [frame_w - post_d / 2, frame_d - post_d / 2],                                                                         // back-right corner
-    // Left edge (X=0): two posts at 1/3 and 2/3 of the span between corners
-    [post_d / 2, (frame_d + post_d) / 3],                                                                                 // left inner-1
-    [post_d / 2, (2 * frame_d - post_d) / 3],                                                                             // left inner-2
-    // Right edge (X=frame_w): two posts at 1/3 and 2/3 of the span between corners
-    [frame_w - post_d / 2, (frame_d + post_d) / 3],                                                                       // right inner-1
-    [frame_w - post_d / 2, (2 * frame_d - post_d) / 3]                                                                    // right inner-2
+    [frame_corner_r, frame_d - post_d / 2],                                                                                // back-left corner
+    [frame_w / 4, frame_d - post_d / 2],                                                                                   // back inner-1
+    [3 * frame_w / 4, frame_d - post_d / 2],                                                                               // back inner-2
+    [frame_w - frame_corner_r, frame_d - post_d / 2],                                                                      // back-right corner
+    // Left edge (X=0): two posts at 1/4 and 3/4 of the span between corners
+    [post_d / 2, frame_d / 4],                                                                                             // left inner-1
+    [post_d / 2, 3 * frame_d / 4],                                                                                        // left inner-2
+    // Right edge (X=frame_w): two posts at 1/4 and 3/4 of the span between corners
+    [frame_w - post_d / 2, frame_d / 4],                                                                                   // right inner-1
+    [frame_w - post_d / 2, 3 * frame_d / 4]                                                                                // right inner-2
 ];
 
 // Peg shift for the four corner posts: moved inward from the plate corner so the
-// thin peg stays fully inside the trimmed post area.
-peg_corner_inset = 1.0;   // mm per axis, inset of corner peg center from the post outer edge
+// thin peg stays fully inside the post area.
+peg_corner_inset = 0.5;   // mm per axis, inset of corner peg center from the post outer edge
 
-function is_corner(p) = (p[0] == post_d / 2 || p[0] == frame_w - post_d / 2) && (p[1] == post_d / 2 || p[1] == frame_d - post_d / 2);
+function is_corner(p) = (p[0] == frame_corner_r || p[0] == frame_w - frame_corner_r) && (p[1] == post_d / 2 || p[1] == frame_d - post_d / 2);
 
 // Peg shift vector for a given post position: inward by peg_corner_inset on both
 // axes for corner posts, [0,0] otherwise.
@@ -97,16 +96,11 @@ module plate_2d(cr) {
             square([frame_w - 2 * cr, frame_d - 2 * cr], center = false);
 }
 
-// All posts + thin pegs trimmed to the plate contour: intersection with plate_2d()
-// extruded to height h. Outer faces stay flush with the plate edges; corner
-// posts automatically follow the rounded plate radius.
+// All posts + thin pegs, no CSG trim (fast render). Outer faces stay flush with
+// the plate edges; corner posts are inset by frame_corner_r to clear rounded corners.
 module plate_posts(h) {
-    intersection() {
-        linear_extrude(height = h, center = false, convexity = 10)
-            plate_2d(frame_corner_r);
-        for (p = post_positions)
-            translate([p[0], p[1], 0]) post_with_peg(h, peg_shift_for(p));
-    }
+    for (p = post_positions)
+        translate([p[0], p[1], 0]) post_with_peg(h, peg_shift_for(p));
 }
 
 // Blind pocket in the upper plate bottom face: same XY grid as plate_posts().
