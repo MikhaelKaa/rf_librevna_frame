@@ -7,7 +7,10 @@
 include <frame_params.scad>   // frame_w/d, plate_t, recess_d, post params, pocket positions
 
 module Plate0() {
+    // render(convexity = 10): OpenCSG (F5 preview) needs the convexity hint at the
+    // top level, otherwise the mesh of the difference() is dropped until F6.
     color("#333333")
+    render(convexity = 10)
     difference() {
         plate_body(frame_corner_r);
 
@@ -62,14 +65,16 @@ module Plate0() {
     difference() {
         translate([hub_x - 0.3, hub_y - 0.3, plate_t - recess_d + 0.01])
             cube([usbhub_l + 0.6, usbhub_w + 0.6, 0.1]);
-        translate([hub_x + 7, hub_y + 7, plate_t - recess_d])
-            roundrect(usbhub_l - 14, usbhub_w - 14, 5.0, 0.3);
+        // cutter extends 0.1 below the pocket floor bottom face (avoids coplanar faces)
+        translate([hub_x + 7, hub_y + 7, plate_t - recess_d - 0.1])
+            roundrect(usbhub_l - 14, usbhub_w - 14, 5.0, 0.4);
     }
     difference() {
         translate([isol_x - 0.3, isol_y - 0.3, plate_t - recess_d + 0.01])
             cube([usbisol_w + 0.6, usbisol_l + 0.6, 0.1]);
-        translate([isol_x + 7, isol_y + 7, plate_t - recess_d])
-            roundrect(usbisol_w - 14, usbisol_l - 14, 5.0, 0.3);
+        // cutter extends 0.1 below the pocket floor bottom face (avoids coplanar faces)
+        translate([isol_x + 7, isol_y + 7, plate_t - recess_d - 0.1])
+            roundrect(usbisol_w - 14, usbisol_l - 14, 5.0, 0.4);
     }
 
     // Support posts (round, d=5 mm): 4 corners + 2 per edge.

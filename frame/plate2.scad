@@ -7,7 +7,10 @@
 include <frame_params.scad>   // frame_w/d, plate_t, recess_d, post params, vna_x/vna_rim_f
 
 module Plate2() {
+    // render(convexity = 10): OpenCSG (F5 preview) needs the convexity hint at the
+    // top level, otherwise the mesh of the difference() is dropped until F6.
     color("#333333")
+    render(convexity = 10)
     difference() {
         plate_body(frame_corner_r);
 
